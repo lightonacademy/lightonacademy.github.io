@@ -4,7 +4,7 @@
  * - Requests to the server (Apps Script) are never cached here; the app keeps its own "last saved" copy.
  * Bump VERSION whenever you upload new files so phones pick up the update.
  */
-var VERSION = 'lighton-v6.5.0';
+var VERSION = 'lighton-v6.7.0';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
@@ -37,6 +37,24 @@ function staleWhileRevalidate(req) {
     });
   });
 }
+
+/* Sharing from WhatsApp (or Contacts) into the installed app: a contact card, an exported chat or text.
+   The shared item is kept for a moment, then the app opens Leads with it filled in. */
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'POST' || new URL(req.url).pathname.indexOf('/share-target') < 0) return;
+  e.respondWith(req.formData().then(function (fd) {
+    var d = { title: fd.get('title') || '', text: fd.get('text') || '', url: fd.get('url') || '' };
+    var files = fd.getAll('file').filter(function (f) { return f && typeof f.text === 'function'; });
+    return Promise.all(files.map(function (f) { return f.text().then(function (t) { return { name: f.name || '', type: f.type || '', text: t }; }); })).then(function (list) {
+      list.forEach(function (f) {
+        if (/vcard|\.vcf$/i.test(f.type + ' ' + f.name)) d.vcf = (d.vcf || '') + '\n' + f.text;
+        else { d.file = (d.file || '') + '\n' + f.text.slice(0, 200000); d.fileName = d.fileName || f.name; }
+      });
+      return caches.open('lo-share').then(function (c) { return c.put('./__shared', new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); });
+    });
+  }).catch(function () {}).then(function () { return Response.redirect('./?share=1', 303); }));
+});
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;

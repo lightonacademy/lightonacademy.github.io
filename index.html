@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LightOn">
-<script>document.write('<script src="config.js?v=6.5.0&t='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="config.js?v=6.7.0&t='+Date.now()+'"><\/script>');</script>
 <style>
   /* Plus Jakarta Sans (variable, weights 200-800), bundled inside the app — SIL Open Font License 1.1 */
   @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-display:swap;font-weight:200 800;
@@ -417,6 +417,60 @@
   .krate{display:flex} .krate button{flex:1} .krate button.on{background:var(--navy-3,#1F3A5F);color:#fff}
   .krep{border-bottom:1px solid var(--line-2);padding:8px 0} .krep summary{cursor:pointer;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   @media (max-width:760px){ .kmpanes.both{grid-template-columns:1fr} .kmboth{display:none} .kmpanes textarea,.kmprev{min-height:46vh} .kpprev{padding-left:16px} }
+  /* v6.6: loading bar, busy buttons, contact buttons, website link, WhatsApp paste */
+  body::before{content:"";position:fixed;left:0;top:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#3D5BFF,#8A9CFF,#3D5BFF);background-size:200% 100%;opacity:0;transition:opacity .2s}
+  body.lo-busy::before{opacity:1;width:100%;animation:lobar 1s linear infinite}
+  @keyframes lobar{from{background-position:200% 0}to{background-position:0 0}}
+  .btn.is-busy,button.is-busy{position:relative;color:transparent!important;pointer-events:none}
+  .btn.is-busy svg,button.is-busy svg{opacity:0}
+  .btn.is-busy::after,button.is-busy::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:lospin .7s linear infinite}
+  .btn.secondary.is-busy::after,.iconbtn.is-busy::after,.sheetnav button.is-busy::after,.tabs button.is-busy::after{border-color:rgba(47,73,255,.25);border-top-color:#2F49FF}
+  .nav button.is-busy{color:#fff!important}.nav button.is-busy::after{left:auto;right:14px;border-color:rgba(255,255,255,.3);border-top-color:#fff}
+  @keyframes lospin{to{transform:rotate(360deg)}}
+  .clinks{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:6px;vertical-align:middle}
+  .clinks a{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--line-2);color:var(--navy-3);font-size:12.5px;font-weight:600;text-decoration:none!important;line-height:1.6}
+  .clinks a svg{width:14px;height:14px}
+  .clinks a.wa{background:#E7F7EE;color:#128C4B}
+  .nav a.extlink{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:10px 12px;margin:2px 0;border-radius:10px;font-size:14.5px;font-weight:500;color:#C9D4E5;text-decoration:none}
+  .nav a.extlink:hover{background:rgba(255,255,255,.06);color:#fff}
+  .sheetnav a{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;border:1px solid var(--line);border-radius:14px;font-size:13.5px;font-weight:600;color:var(--text);text-decoration:none}
+  .sheetnav a svg{width:24px;height:24px;color:var(--navy-3)}
+  .wa-paste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;margin:6px 0 4px;border-radius:12px;background:#E7F7EE}
+  .wa-paste textarea{width:100%}
+  /* v6.7: classes, follow-ups, messages, search, activity */
+  .classbar{margin:6px 0 4px}
+  .classinfo{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+  .classinfo svg,.tile-cls svg,.pill svg{width:13px;height:13px}
+  .classlist{margin-top:10px;border-top:1px solid var(--line-2)}
+  .classlist .cls{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-2)}
+  .tile-cls{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:10px}
+  .tile-cls .linkbtn{display:inline-flex;align-items:center;gap:5px;text-align:left}
+  .nav .badge.due{background:var(--bad)}
+  .bottomnav button{position:relative}
+  .nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:999px;background:var(--bad);color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
+  .chip.due:not(.on){border-color:#F3B4B4;color:var(--bad)}
+  .fucard{border-left:4px solid var(--gold)}
+  .fucard .list-item{align-items:center}
+  .srchbtn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.08);color:#C9D4E5;font-size:14px}
+  .srchbtn:hover{background:rgba(255,255,255,.14);color:#fff}
+  .srchbtn svg{width:18px;height:18px} .srchbtn kbd{margin-left:auto;font:inherit;font-size:11px;opacity:.6;border:1px solid rgba(255,255,255,.25);border-radius:5px;padding:0 6px}
+  .topbar .tsearch{margin-left:auto}
+  .gs-in{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:4px 12px}
+  .gs-in svg{width:20px;height:20px;color:#7A8AA3;flex:none} .gs-in input{border:0!important;box-shadow:none!important;padding:8px 0!important;margin:0!important;font-size:16px}
+  .gs-g{margin-top:10px} .gs-g .sect{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#7A8AA3;margin:6px 4px}
+  .gs-it{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;padding:9px 10px;border-radius:10px;color:var(--text)}
+  .gs-it:hover,.gs-it:focus{background:#F2F5FB} .gs-it svg{width:18px;height:18px;color:var(--navy-3);flex:none}
+  .gs-it span{display:flex;flex-direction:column;min-width:0} .gs-it small{color:#7A8AA3;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mq-who{background:#F7F9FC;border-radius:12px;padding:10px 12px;margin:8px 0}
+  .mq-ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line-2)}
+  .mq-btns{display:flex;gap:6px}
+  .act{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-2)} .act:last-child{border-bottom:none}
+  .act .t{font-size:12px;color:#7A8AA3;min-width:44px;padding-top:2px;font-variant-numeric:tabular-nums}
+  .actf{margin-bottom:6px}
+  .course-opt.sub{margin:6px 0 6px 26px;padding:10px 12px}
+  .pf-cls{margin:-2px 0 10px}
+  @media (max-width:980px){ .srchbtn{display:none} }
+  @media (min-width:981px){ .topbar .tsearch{display:none} }
 </style>
 </head>
 <body class="bare">
@@ -707,7 +761,7 @@ function studentPage(st,parentMode){
     var s=c.stats, today=new Date(new Date().toDateString());
     var next=c.assignments.filter(function(a){ return !a.submission && a.DueDate && new Date(a.DueDate)>=today; })[0];
     h+='<div class="card course-tile"><div class="course-head"><div class="ring sm">'+ring(s.progressPct,true)+'<div class="t"><b style="color:var(--navy)">'+s.progressPct+'%</b></div></div>'+
-      '<div><h3 style="margin:0">'+esc(c.CourseName)+'</h3><div class="muted small">'+[c.Teacher?'Teacher: '+esc(c.Teacher):'', c.StartDate?d(c.StartDate)+(c.EndDate?' – '+d(c.EndDate):''):''].filter(String).join(' · ')+'</div>'+
+      '<div><h3 style="margin:0">'+esc(c.CourseName)+'</h3><div class="muted small">'+[(c.Venue||c.Schedule)?esc([c.Venue,c.Schedule].filter(String).join(' · ')):'',c.Teacher?'Teacher: '+esc(c.Teacher):'', c.StartDate?d(c.StartDate)+(c.EndDate?' – '+d(c.EndDate):''):''].filter(String).join(' · ')+'</div>'+
       '<div style="margin-top:6px">'+(s.eligible?'<span class="pill ok">'+ic('cap')+' Ready to graduate</span>':statusPill(c.EnrollmentStatus))+'</div></div></div>'+
       '<div class="mini"><div><b>'+pct(s.attendancePct)+'</b><span>Attendance · need '+s.minAttendance+'%</span></div><div><b>'+s.requiredDone+'/'+s.requiredTotal+'</b><span>Assignments done</span></div><div><b>'+pct(s.avgScorePct)+'</b><span>Average · pass '+s.passMark+'%</span></div></div>'+
       (next?'<div class="nextdue">'+ic('clock')+'<span>Next due: <b>'+esc(next.Title)+'</b> · '+d(next.DueDate)+'</span></div>':'')+
@@ -782,7 +836,7 @@ var VIEW_PERM={Overview:null,Leads:['leads.view','leads.edit'],Register:['studen
   Fees:['fees.view','fees.collect'],Finance:['finance.view','finance.edit'],Courses:['courses.manage'],Website:['website.edit'],Staff:['staff.manage'],Settings:['settings.manage'],Growth:['growth.activate'],Kits:['kits.manage']};
 var PORTAL_ROLES=['Student','Parent','Sponsor'];
 var ALL_PERMS=['overview.view','leads.view','leads.edit','students.register','students.view','students.edit','sponsors.manage','fees.view','fees.collect','finance.view','finance.edit','courses.manage','courses.teach_all','staff.manage','settings.manage','website.edit','growth.activate','kits.manage'];
-var CLIENT_VERSION='6.5.0';
+var CLIENT_VERSION='6.7.0';
 function myPermList(){
   if(!S.data) return [];
   if(S.data.perms) return S.data.perms;
@@ -816,7 +870,7 @@ function renderStaff(){
   if(views.indexOf(S.view)<0) S.view=views[0];
   chrome();
   $('app').innerHTML=offlineBanner()+'<div id="view"></div>';
-  ({Overview:renderOverview,Leads:vLeads,Register:vRegister,Students:vStudents,Sponsors:vSponsors,Fees:vFees,Finance:vFinance,Courses:vCourses,Website:vWebsite,Staff:vStaff,Settings:vSettings,Growth:vGrowth,Kits:vKits})[S.view]();
+  ({Overview:renderOverview,Leads:vLeads,Register:vRegister,Students:vStudents,Sponsors:vSponsors,Fees:vFees,Finance:vFinance,Courses:vCourses,Website:vWebsite,Staff:vStaff,Settings:vSettings,Growth:vGrowth,Kits:vKits,Activity:vActivity})[S.view]();
 }
 function go(v){ if(S.offline && v!=='Overview' && v!=='Finance'){ toast('Connect to the internet first.'); return; } S.view=v; S.tab=null; S.studentId=null; S.kitCode=null; S.kitFromCourse=null; window.scrollTo(0,0); if(v==='Overview' && !S.offline) boot(); else renderStaff(); }
 function renderOverview(){
@@ -1082,7 +1136,7 @@ function drawLeadList(){
   $('llist').innerHTML = !rows.length? '<div class="card muted">No leads here.</div>' : rows.slice(0,200).map(function(l){
     var i=S.leads.indexOf(l);
     return '<div class="card lead"><div class="list-item" style="padding:0;border:none"><div class="who">'+avatar(l.FullName)+'<div style="flex:1;min-width:0"><b>'+esc(l.FullName)+'</b> '+leadPill(l.Status)+
-      '<div class="small">'+esc(l.Phone)+contactLinks(l.Phone)+(l.Email?' · '+esc(l.Email):'')+'</div>'+
+      '<div class="small">'+esc(l.Phone)+contactLinks(l.Phone,leadGreeting(l))+(l.Email?' · '+esc(l.Email):'')+'</div>'+
       '<div class="small muted">'+(l.CourseInterest?'Interested in <b>'+esc(l.CourseInterest)+'</b> · ':'')+esc(l.Source||'')+' · '+d(l.Timestamp)+'</div>'+
       (l.Notes?'<div class="small" style="margin-top:6px;white-space:pre-wrap;background:#F7F9FC;border-radius:8px;padding:6px 9px">'+esc(String(l.Notes).slice(-160))+'</div>':'')+'</div></div>'+
       (can('leads.edit')?'<div class="lead-actions"><select onchange="quickStatus('+i+',this.value)">'+opt(LEAD_STATUSES,l.Status||'New')+'</select>'+
@@ -1581,7 +1635,7 @@ function renderPublic(){
 function submitPublic(){
   var c=document.querySelector('input[name=pfc]:checked');
   var data={FullName:val('pf_FullName'),Phone:val('pf_Phone'),Email:val('pf_Email'),Gender:val('pf_Gender'),Age:val('pf_Age'),Location:val('pf_Location'),
-    CourseID:c?c.value:'',HeardFrom:val('pf_HeardFrom'),Message:val('pf_Message'),website:val('pf_website'),ms:Date.now()-(S.pubT||0)};
+    CourseID:c?c.value:'',ClassID:S.pubClass||'',HeardFrom:val('pf_HeardFrom'),Message:val('pf_Message'),website:val('pf_website'),ms:Date.now()-(S.pubT||0)};
   if(!data.FullName){ $('pferr').textContent='Please enter your full name.'; return; }
   if(!data.Phone && !data.Email){ $('pferr').textContent='Please enter your phone number.'; return; }
   if(S.pub.courses.length && !data.CourseID){ $('pferr').textContent='Please choose a course.'; return; }
@@ -3737,6 +3791,999 @@ function kitReportSend(){
 function kitHandbook(courseId,btn){
   var lab=btn.innerHTML; btn.disabled=true; btn.textContent='Preparing…';
   call('apiKitHandbook',S.token,courseId).then(function(r){ kitB64Download(r); }).catch(function(e){ toast(e.message); }).then(function(){ btn.disabled=false; btn.innerHTML=lab; });
+}
+
+/* ================================================================== */
+/* v6.6 — back button, faster screens, loading signs, WhatsApp leads  */
+/* ================================================================== */
+var NAV={key:null,inited:false,replay:false,ignore:0,queue:[],lastBack:0,lastBtn:null,pending:0,barT:null};
+
+/* ---------- Back button: each screen and pop-up is a step in the phone's history ---------- */
+function navKey(fn,args){ return fn+':'+JSON.stringify(args||[]); }
+function navPush(fn,args){
+  if(NAV.replay||!NAV.inited||!window.history||!history.pushState) return;
+  if(NAV.ignore){ NAV.queue.push([fn,args]); return; }
+  var k=navKey(fn,args); if(k===NAV.key) return;
+  try{ history.replaceState(Object.assign({},history.state||{},{y:window.scrollY}),''); }catch(e){}
+  NAV.key=k;
+  try{ history.pushState({lo:1,t:'screen',fn:fn,args:args||[],k:k},''); }catch(e){}
+}
+function navInit(){
+  if(NAV.inited||!window.history||!history.pushState) return;
+  NAV.inited=true; NAV.key='home';
+  try{ history.replaceState({lo:1,t:'root'},''); history.pushState({lo:1,t:'screen',fn:'__home',args:[],k:'home'},''); }catch(e){}
+}
+function navHome(){
+  var v=myViews();
+  if(v){ _go(v[0]); } else render();
+}
+function navReplay(st){
+  NAV.replay=true; NAV.key=st.k;
+  try{
+    if(st.fn==='__home') navHome();
+    else if(st.fn==='go') _go(st.args[0]);
+    else if(typeof NAV.orig[st.fn]==='function') NAV.orig[st.fn].apply(null,st.args||[]);
+  }catch(e){ console.error(e); }
+  NAV.replay=false;
+  var y=st.y||0; setTimeout(function(){ window.scrollTo(0,y); },60); if(y) setTimeout(function(){ window.scrollTo(0,y); },500);
+}
+function modalGone(){
+  if(history.state&&history.state.t==='modal'){ NAV.ignore++; history.back(); }
+}
+window.addEventListener('popstate',function(e){
+  var st=e.state;
+  if(NAV.ignore){
+    NAV.ignore--;
+    if(!NAV.ignore){ var q=NAV.queue; NAV.queue=[]; q.forEach(function(x){ navPush(x[0],x[1]); }); }
+    return;
+  }
+  if(!S.token||!S.data) return;
+  var open=document.querySelectorAll('.modal-bg');
+  if(open.length){
+    var top=open[open.length-1];
+    if(top.classList.contains('force')){ try{ history.pushState({lo:1,t:'modal',k:NAV.key},''); }catch(x){} return; }
+    top.remove(); return;                        // back closes the pop-up first
+  }
+  if(!st||!st.lo||st.t==='root'){
+    if(Date.now()-NAV.lastBack<2500){ history.back(); return; }   // second press: leave the app
+    NAV.lastBack=Date.now(); toast('Press back again to close the app');
+    try{ history.pushState({lo:1,t:'screen',fn:'__home',args:[],k:NAV.key||'home'},''); }catch(x){}
+    return;
+  }
+  if(st.t==='modal'){ history.back(); return; }  // a pop-up that was already closed: skip it
+  if(st.k===NAV.key){ history.back(); return; }   // same screen as now: skip it
+  navReplay(st);
+});
+
+/* Pop-ups take part in the history, so the back button closes them */
+var _modal=modal;
+modal=function(html){
+  var bg=_modal(html);
+  try{ if(NAV.inited) history.pushState({lo:1,t:'modal',k:NAV.key},''); }catch(e){}
+  bg.addEventListener('click',function(e){ if(e.target===bg) modalGone(); });
+  return bg;
+};
+closeModal=function(){ var m=document.querySelector('.modal-bg'); if(m){ m.remove(); modalGone(); } };
+
+/* Screens that get their own step */
+var _go=go;
+NAV.orig={};
+go=function(v){ _go(v); if(S.view===v) navPush('go',[v]); };
+['openCourse','openStudent','openSponsor','kitOpen'].forEach(function(n){
+  if(typeof window[n]!=='function') return;
+  NAV.orig[n]=window[n];
+  window[n]=function(){ var a=[].slice.call(arguments); var r=NAV.orig[n].apply(this,a); navPush(n,a); return r; };
+});
+var _render=render;
+render=function(){ var r=_render.apply(this,arguments); navInit(); setTimeout(handleShare,300); return r; };
+var _logout=logout;
+logout=function(){ NAV.inited=false; NAV.key=null; VC={}; store('lo_vc',null); return _logout.apply(this,arguments); };
+
+/* ---------- Faster screens: show the last copy at once, then update it ---------- */
+var VC=load('lo_vc')||{};
+var READS={apiAdminLeads:1,apiAdminStudents:1,apiStudentRecord:1,apiFees:1,apiAdminCourses:1,apiCourseDetail:1,apiSponsors:1,apiSponsorDetail:1,
+  apiAdminStaff:1,apiRoles:1,apiGetSettings:1,apiFinanceOverview:1,apiFinanceMeta:1,apiTransactions:1,apiWebsite:1,apiKits:1,apiKit:1};
+var KEEP={apiBootstrap:1,apiLogin:1,apiLogout:1,apiPublicInfo:1,apiPublicRegister:1,apiFinanceCsv:1,apiKitExport:1,apiKitHandbook:1,apiGrowthLoad:1,apiGrowthProject:1,apiKitData:1,apiKitStatus:1};
+var vcSaveT=null;
+function vcSave(){ clearTimeout(vcSaveT); vcSaveT=setTimeout(function(){
+  try{ var s=JSON.stringify(VC); if(s.length>2500000){ VC={}; s='{}'; } localStorage.setItem('lo_vc',s); }catch(e){ try{ localStorage.removeItem('lo_vc'); }catch(x){} }
+},400); }
+function vcKey(fn,args){
+  var who=(S.data&&S.data.user&&S.data.user.loginId)||'';
+  var a=args.map(function(x){ return x===S.token?'~':x; });
+  return who+'|'+fn+'|'+JSON.stringify(a);
+}
+function quietMoment(){
+  var ae=document.activeElement;
+  return !document.querySelector('.modal-bg') && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName));
+}
+function refreshScreen(k){
+  if(NAV.key!==k||!quietMoment()) return;
+  var st=history.state;
+  if(st&&st.t==='screen'&&st.k===k){ var y=window.scrollY; navReplay(Object.assign({},st,{y:y})); }
+  else if(isStaff()&&S.view){ var y2=window.scrollY; NAV.replay=true; renderStaff(); NAV.replay=false; setTimeout(function(){ window.scrollTo(0,y2); },60); }
+}
+function barDone(){ NAV.pending=Math.max(0,NAV.pending-1); if(!NAV.pending){ clearTimeout(NAV.barT); document.body.classList.remove('lo-busy'); } }
+var _call=call;
+call=function(fn){
+  var args=[].slice.call(arguments,1);
+  // loading signs: a thin bar at the top, and a spinner on the button that was just pressed
+  NAV.pending++; clearTimeout(NAV.barT); NAV.barT=setTimeout(function(){ if(NAV.pending) document.body.classList.add('lo-busy'); },120);
+  var lb=NAV.lastBtn, mark=null;
+  var ownDisable=false;
+  if(lb&&Date.now()-lb.t<600&&lb.el.tagName==='BUTTON'&&lb.el.isConnected&&!lb.el.classList.contains('is-busy')){
+    mark=lb.el; mark.classList.add('is-busy'); if(!mark.disabled){ mark.disabled=true; ownDisable=true; } NAV.lastBtn=null;
+  }
+  var done=function(){ barDone();
+    if(mark){ mark.classList.remove('is-busy'); if(ownDisable&&mark.isConnected) mark.disabled=false; } };
+  var p;
+  if(READS[fn]&&S.data){
+    var key=vcKey(fn,args), hit=VC[key], here=NAV.key;
+    var fresh=function(){ return _call.apply(null,[fn].concat(args)).then(function(r){ var js=JSON.stringify(r); var changed=!VC[key]||VC[key].j!==js; VC[key]={t:Date.now(),j:js}; vcSave(); return {r:r,changed:changed}; }); };
+    if(hit){
+      p=Promise.resolve(JSON.parse(hit.j));
+      if(Date.now()-hit.t>8000){ NAV.pending++; fresh().then(function(x){ if(x.changed) setTimeout(function(){ refreshScreen(here); },50); }).catch(function(){}).then(barDone); }
+    } else p=fresh().then(function(x){ return x.r; });
+  } else {
+    p=_call.apply(null,[fn].concat(args));
+    if(!READS[fn]&&!KEEP[fn]) p.then(function(){ VC={}; vcSave(); },function(){});
+  }
+  p.then(done,done);
+  return p;
+};
+document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('button'); NAV.lastBtn=b?{el:b,t:Date.now()}:null; },true);
+
+/* Opening the app: show the last saved home screen at once while it updates */
+var _boot=boot;
+boot=function(){
+  var cached=load('lo_cache');
+  if(!S.data&&cached&&cached.user&&!NAV.bootedFast){
+    NAV.bootedFast=true; S.data=cached; render();
+    _call('apiBootstrap',S.token).then(function(data){
+      S.data=data; S.offline=false; store('lo_cache',data);
+      if(quietMoment()){ var y=window.scrollY; NAV.replay=true; _render(); NAV.replay=false; setTimeout(function(){ window.scrollTo(0,y); },60); }
+    }).catch(function(e){
+      if(!S.token) return;
+      if(/network|failed to fetch|timeout|offline|connection/i.test(e.message)){ S.offline=true; NAV.replay=true; _render(); NAV.replay=false; }
+      else _boot();
+    });
+    return;
+  }
+  return _boot();
+};
+_go=(function(orig){ return function(v){
+  // Overview: draw from what we already have, then update quietly (instead of a full reload each time)
+  if(v==='Overview'&&S.data&&!S.offline&&isStaff()){
+    S.view=v; S.tab=null; S.studentId=null; S.kitCode=null; S.kitFromCourse=null; window.scrollTo(0,0); renderStaff();
+    _call('apiBootstrap',S.token).then(function(data){ S.data=data; store('lo_cache',data); if(S.view==='Overview'&&quietMoment()){ NAV.replay=true; renderStaff(); NAV.replay=false; } }).catch(function(){});
+    return;
+  }
+  return orig(v);
+}; })(_go);
+
+/* One message at a time at the bottom of the screen */
+var _toast=toast;
+toast=function(msg){ document.querySelectorAll('.toast').forEach(function(t){ t.remove(); }); return _toast(msg); };
+
+/* ---------- Call, SMS and WhatsApp buttons ---------- */
+contactLinks=function(phone,text){
+  if(!phone) return '';
+  var n=intlPhone(phone), t=text?'?text='+encodeURIComponent(text):'', b=text?'?body='+encodeURIComponent(text):'';
+  return ' <span class="clinks"><a href="tel:'+esc(phone)+'" title="Call">'+ic('phone')+'Call</a>'+
+    '<a href="sms:'+esc(phone)+b+'" title="Text message">SMS</a>'+
+    (n?'<a class="wa" href="https://wa.me/'+n+t+'" target="_blank" rel="noopener" title="WhatsApp">WhatsApp</a>':'')+'</span>';
+};
+function leadGreeting(l){
+  var first=String(l.FullName||'').split(' ')[0];
+  return 'Hello '+first+', this is '+((S.data&&S.data.academy)||'LightOn Academy')+'. Thank you for your interest'+(l.CourseInterest?' in '+l.CourseInterest:'')+'. ';
+}
+
+/* ---------- Visit the website (opens in the browser, not inside the app) ---------- */
+function websiteUrl(){ return (S.data&&S.data.websiteUrl)||'https://www.lightonacademy.com'; }
+function websiteLink(cls){ return '<a class="'+(cls||'')+'" href="'+esc(websiteUrl())+'" target="_blank" rel="noopener">'+ic('globe')+'<span>Visit website ↗</span></a>'; }
+var _chrome=chrome;
+chrome=function(){
+  _chrome.apply(this,arguments);
+  var me=document.querySelector('#side .me');
+  if(me&&!document.querySelector('#side .extlink')) me.insertAdjacentHTML('beforebegin','<div class="nav extwrap" style="flex:0;overflow:visible;padding:4px 12px">'+websiteLink('extlink')+'</div>');
+};
+var _accountSheet=accountSheet;
+accountSheet=function(){ _accountSheet(); var g=document.querySelector('.modal .sheetnav'); if(g) g.insertAdjacentHTML('beforeend',websiteLink()); };
+var _moreSheet=moreSheet;
+moreSheet=function(){ _moreSheet(); var g=document.querySelector('.modal .sheetnav'); if(g) g.insertAdjacentHTML('beforeend',websiteLink()); };
+
+/* ---------- WhatsApp → Leads ---------- */
+/* 1) In the new-lead form: paste a WhatsApp number, contact or message. */
+var _editLead=editLead;
+editLead=function(i){
+  _editLead(i);
+  if(i!==undefined) return;
+  var f=$('lf_FullName'); if(!f) return;
+  f.insertAdjacentHTML('beforebegin','<div class="wa-paste"><button type="button" class="btn sm wa" onclick="pasteWhatsApp()">'+ic('phone')+' Paste from WhatsApp</button>'+
+    '<span class="small muted">Copy a number, contact or message in WhatsApp, then tap here.</span>'+
+    '<textarea id="lf_paste" rows="3" placeholder="…or paste it here" oninput="fillLeadFrom(this.value)" style="display:none"></textarea></div>');
+};
+function pasteWhatsApp(){
+  var show=function(){ var t=$('lf_paste'); if(t){ t.style.display='block'; t.focus(); } };
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){ if(t&&t.trim()) fillLeadFrom(t); else show(); }).catch(show);
+  } else show();
+}
+/* Works out a name, phone number and message from what was shared or pasted. */
+function parseWhatsApp(d){
+  if(typeof d==='string') d={text:d};
+  var out={name:'',phone:'',notes:'',all:[]};
+  var phoneRe=/(\+?\d[\d\s().\-]{6,}\d)/;
+  if(d.vcf){
+    String(d.vcf).split(/BEGIN:VCARD/i).slice(1).forEach(function(card){
+      var fn=(card.match(/\nFN[^:\n]*:(.*)/i)||[])[1]||'', tel=(card.match(/\nTEL[^:\n]*:(.*)/i)||[])[1]||'';
+      if(fn||tel) out.all.push({name:fn.trim(),phone:tel.replace(/[^\d+]/g,'')});
+    });
+    if(out.all[0]){ out.name=out.all[0].name; out.phone=out.all[0].phone; }
+    out.notes='Shared from WhatsApp';
+    return out;
+  }
+  var text=String(d.text||'')+(d.file?'\n'+d.file:''), title=String(d.title||d.fileName||'');
+  // WhatsApp "Export chat": "WhatsApp Chat with Mary Kollie.txt" and lines like "12/20/26, 10:01 - Mary Kollie: Hi…"
+  var who=(title.match(/WhatsApp Chat (?:with|-)\s*(.+?)(?:\.txt)?$/i)||[])[1]||'';
+  var lineRe=/^\[?\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4},?\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[APap]\.?[Mm]\.?)?\]?\s*[-–]?\s*([^:]{1,60}):\s?(.*)$/;
+  var msgs=[], senders={};
+  text.split(/\r?\n/).forEach(function(ln){ var m=ln.match(lineRe); if(m){ senders[m[1].trim()]=(senders[m[1].trim()]||0)+1; msgs.push([m[1].trim(),m[2]]); } });
+  if(msgs.length){
+    if(!who){ var names=Object.keys(senders); who=names.filter(function(n){ return phoneRe.test(n); })[0]||names[0]||''; }
+    var theirs=msgs.filter(function(m){ return m[0]===who; }).map(function(m){ return m[1]; }).filter(function(x){ return x&&!/omitted|deleted/i.test(x); });
+    out.notes='WhatsApp: '+theirs.slice(0,4).join(' / ').slice(0,600);
+  } else {
+    var lines=text.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(String);
+    var nameLine=lines.filter(function(s){ return !phoneRe.test(s)&&s.length<=40&&!/^https?:/i.test(s); })[0]||'';
+    if(!who&&lines.length<=3) who=nameLine;
+    out.notes=lines.length>1||text.length>40?'WhatsApp: '+text.trim().slice(0,600):'';
+  }
+  var ph=(who.match(phoneRe)||text.match(phoneRe)||[])[1]||'';
+  out.phone=ph.replace(/[^\d+]/g,'');
+  out.name=phoneRe.test(who)?'':who.replace(/[~*_]/g,'').trim();
+  return out;
+}
+function fillLeadFrom(src){
+  var p=parseWhatsApp(src);
+  if(p.name&&$('lf_FullName')&&!$('lf_FullName').value) $('lf_FullName').value=p.name;
+  if(p.phone&&$('lf_Phone')) $('lf_Phone').value=p.phone;
+  if($('lf_Source')&&!$('lf_Source').value) $('lf_Source').value='WhatsApp';
+  if(p.notes&&$('lf_Notes')&&$('lf_Notes').value.indexOf(p.notes)<0) $('lf_Notes').value=($('lf_Notes').value?$('lf_Notes').value+'\n':'')+p.notes;
+  var dup=p.phone&&leadByPhone(p.phone);
+  if(dup) toast('Note: '+dup.FullName+' is already a lead with this number.');
+  else if(p.phone||p.name) toast('Filled in from WhatsApp. Check it, then Save.');
+  else toast('No phone number found in what you pasted.');
+}
+function leadByPhone(ph){
+  var n=intlPhone(ph); if(!n||!S.leads) return null;
+  return S.leads.filter(function(l){ return intlPhone(l.Phone)===n; })[0]||null;
+}
+/* 2) Share from WhatsApp straight into the app (Android, installed app): a contact, an exported chat or text. */
+function handleShare(){
+  if(NAV.shareBusy||!S.token||!S.data||!window.caches) return;
+  NAV.shareBusy=true;
+  caches.open('lo-share').then(function(c){ return c.match('./__shared').then(function(r){ if(!r) return null; return r.json().then(function(d){ c.delete('./__shared'); return d; }); }); })
+  .then(function(d){
+    if(/[?&]share=/.test(location.search)) try{ history.replaceState(history.state,'',location.pathname); }catch(e){}
+    if(!d){ NAV.shareBusy=false; return; }
+    if(!can('leads.edit')){ toast('Only staff who can edit leads can add shared contacts.'); NAV.shareBusy=false; return; }
+    var p=parseWhatsApp(d);
+    go('Leads');
+    var tries=0, wait=setInterval(function(){
+      if(S.leads&&S.leadCourses&&S.view==='Leads'){ clearInterval(wait); NAV.shareBusy=false; openSharedLead(p); }
+      else if(++tries>150){ clearInterval(wait); NAV.shareBusy=false; toast('Could not open Leads. Try sharing again.'); }
+    },100);
+  }).catch(function(){ NAV.shareBusy=false; });
+}
+function openSharedLead(p){
+  var dup=p.phone&&leadByPhone(p.phone);
+  if(dup){
+    editLead(S.leads.indexOf(dup));
+    if(p.notes&&$('lf_Notes')) $('lf_Notes').value=($('lf_Notes').value?$('lf_Notes').value+'\n':'')+new Date().toLocaleDateString()+' '+p.notes;
+    toast(dup.FullName+' is already a lead. The WhatsApp message was added to the notes: tap Save.');
+  } else {
+    editLead();
+    if($('lf_FullName')) $('lf_FullName').value=p.name||'';
+    if($('lf_Phone')) $('lf_Phone').value=p.phone||'';
+    if($('lf_Source')) $('lf_Source').value='WhatsApp';
+    if($('lf_Notes')) $('lf_Notes').value=p.notes||'';
+    toast(p.phone||p.name?'New lead from WhatsApp: check it, then tap Save.':'Nothing to add was found in what you shared.');
+  }
+  if(p.all&&p.all.length>1) toast(p.all.length+' contacts were shared. Save this one, then share the next.');
+}
+
+/* ================================================================== */
+/* v6.7 — classes, follow-ups, fee reminders, class messages, search, */
+/*        activity record                                             */
+/* ================================================================== */
+ICO.search='<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>';
+ICO.pin='<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+ICO.msg='<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-5A8 8 0 1 1 21 12z"/>';
+ICO.history='<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>';
+NAV_META.Activity=['history','Activity'];
+VIEW_PERM.Activity=['activity.view'];
+NAV_GROUPS[3][1].push('Activity');
+MOBILE_ORDER.push('Activity');
+ALL_PERMS.push('activity.view');
+SETTING_LABELS.FEE_REMINDER_TEXT='Fee reminder message — {name} {course} {balance} {academy} {phone} are filled in for each student';
+READS.apiActivity=1; KEEP.apiSearch=1; KEEP.apiLogContact=1;
+
+function addDaysIso(n){ var x=new Date(); x.setDate(x.getDate()+n); return isoDay(x); }
+function dayDiff(v){ if(!v) return null; var a=new Date(v); if(isNaN(a)) return null; a=new Date(a.getFullYear(),a.getMonth(),a.getDate()); var t=new Date(); t=new Date(t.getFullYear(),t.getMonth(),t.getDate()); return Math.round((a-t)/864e5); }
+function firstName(n){ return String(n||'').trim().split(/\s+/)[0]||''; }
+function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
+
+/* ---------- Classes: a course can run at several venues, days and times ---------- */
+function seatsText(cl){ return (cl.Capacity!==''&&cl.Capacity!=null)?cl.students+'/'+cl.Capacity+' seats'+(cl.full?' · full':''):plural(cl.students,'student'); }
+function classChoiceLabel(cl){ return cl.label+' — '+seatsText(cl)+(cl.OwnFee!==''&&cl.OwnFee!=null?' · '+money(cl.Fee,cl.FeeCurrency):'')+(cl.Status&&cl.Status!=='Open'?' · '+cl.Status:''); }
+
+function openCourse(id,classId){
+  if(S.offline){ toast('Connect to the internet to open a course.'); return; }
+  target().innerHTML=skel();
+  S.courseClass=S.courseClass||{};
+  var cid=classId||S.courseClass[id]||null;
+  call('apiCourseDetail',S.token,id,cid).then(function(c){ S.course=c; S.tab=S.tab||'Roster'; renderCourse(); })
+   .catch(function(e){ toast(e.message); renderStaff(); });
+}
+function courseClassSel(){ return S.course&&S.course.classId&&S.course.classId!=='all'?S.course.classId:''; }
+function renderCourse(){
+  var c=S.course, cls=c.classes||[], multi=cls.length>1, id=c.course.CourseID;
+  S.courseClass=S.courseClass||{}; S.courseClass[id]=c.classId;
+  var cur=cls.filter(function(x){ return x.ClassID===c.classId; })[0];
+  var tabs=['Roster','Attendance','Assignments','Grading'];
+  var total=cls.reduce(function(t,x){ return t+x.students; },0);
+  var bar=multi?'<div class="chips classbar">'+(c.canAll?'<button class="chip'+(c.classId==='all'?' on':'')+'" onclick="openCourse(\''+esc(id)+'\',\'all\')">All classes ('+total+')</button>':'')+
+      cls.map(function(x){ return '<button class="chip'+(x.ClassID===c.classId?' on':'')+'" onclick="openCourse(\''+esc(id)+'\',\''+esc(x.ClassID)+'\')">'+esc(x.ClassName)+(x.Venue?' · '+esc(x.Venue):'')+' ('+x.students+')</button>'; }).join('')+'</div>':'';
+  var info=cur&&(cur.Venue||cur.Schedule||cur.Teacher)?'<p class="small muted classinfo">'+ic('pin')+' '+esc([cur.Venue,cur.Schedule].filter(String).join(' · ')||cur.ClassName)+
+      (cur.Teacher?' · Teacher: '+esc(cur.Teacher):'')+(cur.StartDate?' · '+d(cur.StartDate)+(cur.EndDate?' – '+d(cur.EndDate):''):'')+'</p>':'';
+  target().innerHTML='<a href="#" onclick="backFromCourse();return false;" class="small">← Back</a>'+
+    '<div class="row" style="align-items:center"><div style="flex:3"><h1>'+esc(c.course.CourseName)+'</h1><p class="muted small">'+esc(id)+' · '+plural(c.roster.length,'student')+(c.classId==='all'&&multi?' in '+cls.length+' classes':'')+'</p></div>'+
+    (c.roster.length?'<div class="actions"><button class="btn sm secondary" onclick="messageClass()">'+ic('msg')+' Message '+(c.classId==='all'&&multi?'everyone':'class')+'</button></div>':'')+'</div>'+
+    bar+info+kitCourseCard(c)+
+    '<div class="tabs">'+tabs.map(function(t){return '<button class="'+(S.tab===t?'on':'')+'" onclick="S.tab=\''+t+'\';renderCourse()">'+t+
+      (t==='Grading'?' ('+c.submissions.filter(function(s){return s.Status==='Submitted'||s.Status==='Late';}).length+')':'')+'</button>';}).join('')+'</div>'+
+    '<div id="tbody"></div>';
+  ({Roster:tRoster,Attendance:tAttendance,Assignments:tAssignments,Grading:tGrading})[S.tab]();
+}
+function tRoster(){
+  var c=S.course, r=c.roster, multi=(c.classes||[]).length>1, showCls=multi&&c.classId==='all';
+  $('tbody').innerHTML = !r.length? '<p class="muted">No students in this class yet.</p>' :
+   '<div class="card tbl-wrap"><table class="stack"><tr><th>Student</th><th>Attendance</th><th>Assignments</th><th>Avg</th><th>Progress</th><th>Graduation</th></tr>'+
+   r.map(function(s){ var st=s.stats;
+     return '<tr><td><b>'+esc(s.FullName)+'</b><div class="muted small">'+esc(s.StudentID)+(s.Phone?' · '+esc(s.Phone):'')+'</div>'+
+      (showCls?'<div class="small">'+ic('pin')+' '+esc(s.ClassName)+'</div>':'')+
+      (c.canMove&&multi?'<button class="linkbtn small" onclick="moveModal(\''+esc(s.EnrollmentID)+'\',\''+esc(s.FullName).replace(/'/g,'')+'\',\''+esc(s.ClassID)+'\',\'course\')">Move to another class</button>':'')+'</td>'+
+      '<td data-l="Attendance">'+(st.attendancePct!==null&&st.attendancePct<st.minAttendance?'<span class="pill bad">'+pct(st.attendancePct)+'</span>':pct(st.attendancePct))+'</td>'+
+      '<td data-l="Assignments">'+st.requiredDone+'/'+st.requiredTotal+'</td><td data-l="Average score">'+pct(st.avgScorePct)+'</td>'+
+      '<td data-l="Progress" style="min-width:110px"><div class="bar"><div style="width:'+st.progressPct+'%"></div></div><span class="small">'+st.progressPct+'%</span></td>'+
+      '<td data-l="Graduation">'+(st.eligible?'<span class="pill ok">Eligible</span>':'<span class="small muted" title="'+esc(st.reasons.join('; '))+'">'+esc(st.reasons[0]||'')+'</span>')+'</td></tr>';
+   }).join('')+'</table></div>';
+}
+function tAttendance(){
+  var c=S.course, multi=(c.classes||[]).length>1;
+  var past=c.sessions.length?'<div class="card"><h3>Past classes</h3><div class="tbl-wrap"><table><tr><th>Date</th>'+(multi&&c.classId==='all'?'<th>Class</th>':'')+'<th>Topic</th><th>Present</th></tr>'+
+    c.sessions.map(function(s){ var p=0,t=0; for(var k in s.marks){t++; if(s.marks[k]==='Present'||s.marks[k]==='Late')p++;}
+      var click=c.classId==='all'?'openCourse(\''+esc(c.course.CourseID)+'\',\''+esc(s.ClassID)+'\')':'$(\'adate\').value=\''+isoDay(s.Date)+'\';fillMarks();window.scrollTo(0,0)';
+      return '<tr style="cursor:pointer" onclick="'+click+'"><td>'+d(s.Date)+'</td>'+(multi&&c.classId==='all'?'<td>'+esc(s.ClassName)+'</td>':'')+'<td>'+esc(s.Topic)+'</td><td>'+p+'/'+t+'</td></tr>'; }).join('')+'</table></div></div>':'';
+  if(multi&&c.classId==='all'){ $('tbody').innerHTML='<div class="card">'+empty('calendar','Choose a class above to take its attendance. Each class has its own days.')+'</div>'+past; return; }
+  var h='<div class="card"><div class="row"><div><label>Class date</label><input type="date" id="adate" value="'+isoDay()+'" onchange="fillMarks()"></div>'+
+    '<div style="flex:2"><label>Topic</label><input id="atopic" placeholder="e.g. CSS Flexbox"></div></div>'+
+    '<div class="row" style="margin-top:10px"><div class="small muted">Tap a status for each student. Everyone starts as Present.</div>'+
+    '<div style="flex:0"><button class="btn sm secondary" onclick="markAll(\'Present\')">All present</button></div></div>'+
+    (c.roster.length?'<div class="tbl-wrap" style="margin-top:8px"><table class="stack"><tr><th>Student</th><th>Status</th></tr>'+c.roster.map(function(s){
+      return '<tr><td>'+esc(s.FullName)+'<div class="muted small">'+esc(s.StudentID)+'</div></td><td style="text-align:right"><div class="seg" data-sid="'+esc(s.StudentID)+'">'+
+        ['Present','Late','Absent','Excused'].map(function(x){return '<button class="'+x+'" onclick="setMark(this)">'+x+'</button>';}).join('')+'</div></td></tr>';
+    }).join('')+'</table></div><div style="margin-top:12px"><button class="btn" id="abtn" onclick="saveAttendance()">Save attendance</button></div>':'<p class="muted">No students in this class yet.</p>')+'</div>';
+  $('tbody').innerHTML=h+past; fillMarks();
+}
+function saveAttendance(){
+  var marks=[].map.call(document.querySelectorAll('.seg'),function(g){ var on=g.querySelector('.on'); return {studentId:g.getAttribute('data-sid'),status:on?on.textContent:'Present'}; });
+  var id=S.course.course.CourseID, cl=courseClassSel();
+  $('abtn').disabled=true;
+  call('apiSaveAttendance',S.token,id,$('adate').value,$('atopic').value.trim(),marks,cl||null)
+    .then(function(){ toast('Attendance saved ✔'); openCourse(id,cl||null); })
+    .catch(function(e){ toast(e.message); $('abtn').disabled=false; });
+}
+function tAssignments(){
+  var c=S.course, cls=c.classes||[], multi=cls.length>1;
+  var forSel=multi&&c.canAll?'<div><label>For</label><select id="nclass">'+opt([{v:'',t:'All classes'}].concat(cls.map(function(x){ return {v:x.ClassID,t:x.label+' only'}; })),'')+'</select></div>':'';
+  $('tbody').innerHTML='<div class="card"><h3>New assignment</h3><label>Title</label><input id="nt">'+
+    '<label>Instructions</label><textarea id="ni"></textarea><div class="row"><div><label>Due date</label><input type="date" id="nd"></div>'+
+    '<div><label>Max score</label><input type="number" id="nm" value="100" min="1"></div><div><label>Required to graduate?</label><select id="nr"><option>Yes</option><option>No</option></select></div>'+forSel+'</div>'+
+    '<label>Resource link (optional — slides, video, Drive file)</label><input id="nl" placeholder="https://">'+
+    (multi&&!c.canAll?'<p class="small muted">This is posted to your class only.</p>':'')+
+    '<div style="margin-top:12px"><button class="btn" id="nbtn" onclick="createAssignment()">Post assignment</button></div></div>'+
+    '<div class="card"><h3>Posted</h3>'+(c.assignments.length?c.assignments.map(function(a){
+      return '<div class="list-item"><div><b>'+esc(a.Title)+'</b>'+(multi?' <span class="pill'+(a.ClassID?' info':'')+'">'+esc(a.ClassID?a.ClassName+' only':'All classes')+'</span>':'')+
+        '<div class="muted small">Due '+d(a.DueDate)+' · '+esc(a.MaxScore)+' pts · '+(a.Required==='No'?'Optional':'Required')+'</div></div>'+
+       '<div class="small" style="text-align:right">'+a.submitted+'/'+c.roster.length+' submitted<br>'+a.graded+' graded</div></div>';
+    }).join(''):'<p class="muted">None yet.</p>')+'</div>';
+}
+function createAssignment(){
+  var c=S.course, cl=$('nclass')?val('nclass'):courseClassSel();
+  $('nbtn').disabled=true;
+  call('apiCreateAssignment',S.token,{courseId:c.course.CourseID,title:$('nt').value.trim(),instructions:$('ni').value,classId:cl,
+    dueDate:$('nd').value,maxScore:$('nm').value,required:$('nr').value==='Yes',resourceLink:$('nl').value.trim()})
+   .then(function(){ toast('Assignment posted ✔'); openCourse(c.course.CourseID,c.classId); })
+   .catch(function(e){ toast(e.message); $('nbtn').disabled=false; });
+}
+function grade(id,k,redo){
+  call('apiGradeSubmission',S.token,id,$('gs'+k).value,$('gf'+k).value,redo)
+   .then(function(){ toast(redo?'Returned to student':'Grade saved ✔'); openCourse(S.course.course.CourseID,S.course.classId); })
+   .catch(function(e){ toast(e.message); });
+}
+
+/* Move a student to another class (attendance already marked stays with them) */
+function moveModal(enrollmentId,name,fromClass,after,classes){
+  classes=classes||(S.course&&S.course.classes)||[];
+  var others=classes.filter(function(x){ return x.ClassID!==fromClass; });
+  if(!others.length){ toast('This course has only one class.'); return; }
+  modal('<h3>Move '+esc(name)+'</h3><p class="small muted">Attendance already marked and work handed in stay with the student.</p>'+
+    '<label>New class</label><select id="mvc">'+opt(others.map(function(x){ return {v:x.ClassID,t:classChoiceLabel(x)}; }),'')+'</select>'+
+    '<label class="perm" style="margin-top:10px"><input type="checkbox" id="mvfee"> Change their fee to the new class\'s fee</label><div class="err" id="mverr"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="mvbtn" onclick="doMove(\''+esc(enrollmentId)+'\',\''+after+'\')">Move</button></div>');
+}
+function doMove(eid,after){
+  busy($('mvbtn'),true);
+  call('apiMoveEnrollment',S.token,eid,val('mvc'),$('mvfee').checked).then(function(r){
+    closeModal(); toast('Moved to '+r.className);
+    if(after==='student') openStudent(S.studentId); else openCourse(S.course.course.CourseID,S.course.classId);
+  }).catch(function(e){ $('mverr').textContent=e.message; busy($('mvbtn'),false); });
+}
+function moveFromStudent(eid){
+  var e=S.rec.enrollments.filter(function(x){ return x.EnrollmentID===eid; })[0]; if(!e) return;
+  var c=(S.rec.courses||[]).filter(function(x){ return x.CourseID===e.CourseID; })[0]||{};
+  moveModal(eid,S.rec.student.FullName,e.ClassID,'student',c.classes||[]);
+}
+
+/* ---------- Courses screen: classes under each course ---------- */
+function vCourses(){
+  loading(); S.courseCache=null;
+  getCourses().then(function(r){
+    target().innerHTML='<div class="row" style="align-items:center"><h1 style="flex:2">Courses</h1><div class="actions"><button class="btn sm secondary" id="syncbtn" onclick="syncWebCourses(this)">'+ic('upload')+' Sync from website</button><button class="btn sm" onclick="editCourse()">＋ New course</button></div></div>'+
+      '<p class="small muted">A course can run as several <b>classes</b> — different venues, days and times, dates or teachers. Students join a class; the fee and assignments are shared unless a class has its own.</p>'+
+      (r.courses.length?'<div class="grid">'+r.courses.map(function(c,i){
+        var t=r.staff.filter(function(s){return String(s.LoginID).toLowerCase()===String(c.TeacherLogin).toLowerCase();})[0];
+        var cls=c.classes||[];
+        return '<div class="card"><h3>'+esc(c.CourseName)+'</h3><div class="small muted">'+esc(c.CourseID)+' · '+statusPill(c.Status||'Open')+(c.WebID?' <span class="pill info" title="Linked to the website course &quot;'+esc(c.WebID)+'&quot;">🌐 Website</span>':'')+(c.KitCode?' <span class="pill" title="Course Kit '+esc(c.KitCode)+'">'+ic('kit')+' Kit</span>':'')+'</div>'+
+          '<div class="small" style="margin-top:6px">'+(cls.length>1?'Lead teacher':'Teacher')+': '+esc(t?t.Name:(c.TeacherLogin||'— not set —'))+'<br>Fee '+money(c.Fee,c.FeeCurrency)+' · '+plural(c.students,'student')+'</div>'+
+          '<div class="classlist">'+cls.map(function(x,k){
+            return '<div class="cls"><div style="min-width:0"><b>'+esc(x.ClassName)+'</b> '+(x.Status&&x.Status!=='Open'?statusPill(x.Status):'')+(x.full?' <span class="pill bad">Full</span>':'')+
+              '<div class="small muted">'+esc([x.Venue,x.Schedule].filter(String).join(' · ')||'Venue and times not set')+'</div>'+
+              '<div class="small muted">'+esc(x.Teacher||'Teacher not set')+' · '+seatsText(x)+(x.StartDate?' · '+d(x.StartDate):'')+(x.OwnFee!==''&&x.OwnFee!=null?' · '+money(x.Fee,x.FeeCurrency):'')+'</div></div>'+
+              '<button class="linkbtn" onclick="editClass('+i+','+k+')">Edit</button></div>';
+          }).join('')+'</div>'+
+          '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button class="btn sm secondary" onclick="editCourse('+i+')">Edit</button><button class="btn sm secondary" onclick="editClass('+i+')">＋ Class</button><button class="btn sm secondary" onclick="openCourse(\''+esc(c.CourseID)+'\')">Open</button></div></div>';
+      }).join('')+'</div>':'<div class="card muted">No courses yet. Click “New course”.</div>');
+  }).catch(failView);
+}
+function editClass(ci,k){
+  var r=S.courseCache, c=r.courses[ci], x=k===undefined?{Status:'Open'}:c.classes[k], isNew=k===undefined;
+  var teachers=[{v:'',t:'— choose teacher —'}].concat(r.staff.map(function(s){ return {v:s.LoginID,t:s.Name+' ('+s.Role+')'}; }));
+  modal('<h3>'+(isNew?'New class for ':'Edit class · ')+esc(c.CourseName)+'</h3>'+
+    '<label>Class name *</label><input id="kf_ClassName" placeholder="e.g. Saturday – Paynesville" value="'+esc(x.ClassName)+'">'+
+    '<div class="row"><div><label>Venue</label><input id="kf_Venue" placeholder="Paynesville, Sinkor, Duazon, Online…" value="'+esc(x.Venue)+'"></div>'+
+    '<div><label>Days &amp; times</label><input id="kf_Schedule" placeholder="Saturday, 2–5 PM" value="'+esc(x.Schedule)+'"></div></div>'+
+    '<div class="row"><div><label>Start date</label><input type="date" id="kf_StartDate" value="'+(x.StartDate?isoDay(x.StartDate):(isNew&&c.StartDate?isoDay(c.StartDate):''))+'"></div><div><label>End date</label><input type="date" id="kf_EndDate" value="'+(x.EndDate?isoDay(x.EndDate):(isNew&&c.EndDate?isoDay(c.EndDate):''))+'"></div></div>'+
+    '<label>Teacher</label><select id="kf_TeacherLogin">'+opt(teachers,x.TeacherLogin||(isNew?'':''))+'</select><div class="small muted">The teacher sees and marks only this class. The course\'s lead teacher sees every class.</div>'+
+    '<div class="row"><div><label>Seats</label><input type="number" min="0" id="kf_Capacity" placeholder="No limit" value="'+esc(x.Capacity)+'"></div>'+
+    '<div><label>Status</label><select id="kf_Status">'+opt(['Open','Running','Completed','Closed'],x.Status||'Open')+'</select></div></div>'+
+    '<div class="row"><div><label>Own fee (optional)</label><input type="number" min="0" id="kf_Fee" placeholder="Course fee: '+esc(money(c.Fee,c.FeeCurrency))+'" value="'+esc(x.OwnFee)+'"></div>'+
+    '<div><label>Fee currency</label><select id="kf_FeeCurrency">'+opt(CI().list,x.OwnFeeCurrency||c.FeeCurrency||cur())+'</select></div></div>'+
+    '<label>Notes</label><input id="kf_Notes" value="'+esc(x.Notes)+'">'+
+    (c.WebID&&can('website.edit')?'<label class="perm" style="margin-top:12px"><input type="checkbox" id="kf_web" checked> Update “Days &amp; times” on the website from the open classes</label>':'')+
+    '<div class="err" id="kferr"></div><div class="row" style="margin-top:10px">'+(!isNew&&c.classes.length>1?'<button class="btn danger" onclick="deleteClass(\''+esc(x.ClassID)+'\')">Delete</button>':'')+
+    '<button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="kfbtn" onclick="saveClass('+ci+','+(isNew?'null':'\''+esc(x.ClassID)+'\'')+')">Save class</button></div>');
+}
+function saveClass(ci,id){
+  var c=S.courseCache.courses[ci], o={CourseID:c.CourseID,ClassID:id||undefined};
+  ['ClassName','Venue','Schedule','StartDate','EndDate','TeacherLogin','Capacity','Status','Fee','FeeCurrency','Notes'].forEach(function(f){ o[f]=val('kf_'+f); });
+  o.syncWebsite=!!($('kf_web')&&$('kf_web').checked);
+  busy($('kfbtn'),true);
+  call('apiSaveClass',S.token,o).then(function(r){ closeModal(); toast(r.websiteUpdated?'Class saved · website days & times updated':'Class saved'); vCourses(); })
+    .catch(function(e){ $('kferr').textContent=e.message; busy($('kfbtn'),false); });
+}
+function deleteClass(id){
+  if(!confirmBox('Delete this class? (Only possible when it has no students and no attendance.)')) return;
+  call('apiDeleteClass',S.token,id).then(function(){ closeModal(); toast('Class deleted'); vCourses(); }).catch(function(e){ $('kferr').textContent=e.message; });
+}
+
+/* Class picker under the course picker when enrolling or registering */
+var _courseOptions=courseOptions;
+courseOptions=function(list,sel){ S.ecList=list||[]; return _courseOptions(list,sel); };
+function feeHint(){
+  var s=$('ec'); if(!s) return;
+  var course=(S.ecList||[]).filter(function(c){ return c.CourseID===s.value; })[0];
+  var cls=course&&course.classes||[];
+  var wrap=$('eclwrap');
+  if(!wrap){ s.insertAdjacentHTML('afterend','<div id="eclwrap"></div>'); wrap=$('eclwrap'); }
+  var want=S.eclWant||'';
+  if(cls.length>1){
+    var open=cls.filter(function(x){ return x.Status==='Open'||x.Status==='Running'||!x.Status; });
+    var def=(want&&cls.some(function(x){return x.ClassID===want;}))?want:((open.filter(function(x){return !x.full;})[0]||open[0]||cls[0]).ClassID);
+    wrap.innerHTML='<label>Class *</label><select id="ecl" onchange="feeHintCls()">'+cls.map(function(x){ return '<option value="'+esc(x.ClassID)+'"'+(x.ClassID===def?' selected':'')+'>'+esc(classChoiceLabel(x))+'</option>'; }).join('')+'</select>';
+  } else wrap.innerHTML=cls.length===1?'<input type="hidden" id="ecl" value="'+esc(cls[0].ClassID)+'">':'';
+  feeHintCls();
+}
+function feeHintCls(){
+  var s=$('ec'); if(!s) return;
+  var course=(S.ecList||[]).filter(function(c){ return c.CourseID===s.value; })[0];
+  var cl=course&&(course.classes||[]).filter(function(x){ return x.ClassID===val('ecl'); })[0];
+  var f=cl?cl.Fee:(course?course.Fee:''), c=cl?cl.FeeCurrency:(course?course.FeeCurrency:'');
+  if($('feehint')) $('feehint').textContent=(f!==''&&f!=null&&course)?(cl&&cl.full?'⚠ This class is full. ':'')+'Fee: '+money(f,c):'';
+  if(c){ S.payFeeCur=c; if($('pcur')&&!val('pamt')) $('pcur').value=c; payCurChange(); }
+  if($('pamt')&&f!==''&&f!=null) $('pamt').placeholder=f;
+}
+function doEnrollLead(id){
+  if(!val('ec')){ $('eerr').textContent='Choose a course.'; return; }
+  busy($('ebtn'),true,'Enrolling…');
+  call('apiEnrollLead',S.token,id,val('ec'),readPayment(),val('ecl')||null).then(function(r){ closeModal(); pinModal(r,'Enrolled ✅'); vLeads(); })
+    .catch(function(e){ $('eerr').textContent=e.message; busy($('ebtn'),false,'Enroll'); });
+}
+var _enrollLead=enrollLead;
+enrollLead=function(i){ S.eclWant=(S.leads[i]&&S.leads[i].ClassID)||''; _enrollLead(i); S.eclWant=''; };
+function doRegister(){
+  var data={}; ['FullName','Phone','Email','Gender','DateOfBirth','Address','GuardianName','GuardianPhone','Source'].forEach(function(f){ data[f]=val('rf_'+f); });
+  data.CreateParentLogin=!!($('rf_CreateParentLogin')&&$('rf_CreateParentLogin').checked&&data.GuardianName&&data.GuardianPhone);
+  if(!data.FullName){ $('rerr').textContent='Enter the full name.'; return; }
+  if(!val('ec')){ $('rerr').textContent='Choose a course.'; return; }
+  busy($('rbtn'),true,'Saving…');
+  call('apiRegisterStudent',S.token,data,val('ec'),readPayment(),val('ecl')||null).then(function(r){ pinModal(r,'Registered & enrolled ✅'); vRegister(); })
+    .catch(function(e){ $('rerr').textContent=e.message; busy($('rbtn'),false,'Register & enroll'); });
+}
+var _enrollExisting=enrollExisting;
+enrollExisting=function(){ _enrollExisting(); feeHint(); };
+function doEnrollExisting(){
+  if(!val('ec')){ $('eerr').textContent='Choose a course.'; return; }
+  busy($('ebtn'),true);
+  call('apiEnrollStudent',S.token,S.studentId,val('ec'),readPayment(),val('ecl')||null).then(function(){ closeModal(); toast('Enrolled'); openStudent(S.studentId); })
+    .catch(function(e){ $('eerr').textContent=e.message; busy($('ebtn'),false); });
+}
+var _vRegister=vRegister;
+vRegister=function(){ _vRegister(); var t=setInterval(function(){ if($('ec')){ clearInterval(t); feeHint(); } },60); setTimeout(function(){ clearInterval(t); },8000); };
+
+/* ---------- Follow-up reminders (in the app: home list, Leads count, app icon badge) ---------- */
+function fuDue(){ return (S.data&&S.data.followUps&&S.data.followUps.due)||0; }
+function setAppBadge(){ var n=fuDue(); try{ if(navigator.setAppBadge){ if(n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } }catch(e){} }
+function fuPill(l){
+  if(!l.FollowUpAt||l.Status==='Enrolled'||l.Status==='Lost') return '';
+  var dd=dayDiff(l.FollowUpAt);
+  return dd===null?'':dd<0?'<span class="pill bad">'+ic('clock')+' Overdue · '+d(l.FollowUpAt)+'</span>':dd===0?'<span class="pill warn">'+ic('clock')+' Follow up today</span>':'<span class="pill info">'+ic('clock')+' Follow up '+(dd===1?'tomorrow':d(l.FollowUpAt))+'</span>';
+}
+function followUpModal(l){
+  if(typeof l==='string') l=(S.leads||[]).filter(function(x){ return x.LeadID===l; })[0]||((S.data.followUps||{}).list||[]).filter(function(x){ return x.LeadID===l; })[0];
+  if(!l) return;
+  S.fuLead=l;
+  var next=[['Tomorrow',1],['In 3 days',3],['Next week',7],['In 2 weeks',14]];
+  modal('<h3>'+ic('clock')+' Follow up: '+esc(l.FullName)+'</h3><div class="small muted">'+esc([l.CourseInterest,l.Status||'New'].filter(String).join(' · '))+'</div>'+
+    (l.FollowUpNote?'<div class="banner small" style="margin-top:10px">'+esc(l.FollowUpNote)+'</div>':'')+
+    (l.Phone?'<div style="margin:10px 0">'+esc(l.Phone)+contactLinks(l.Phone,leadGreeting(l))+'</div>':'<p class="small err">No phone number saved.</p>')+
+    '<label>What happened? (added to the notes)</label><textarea id="fu_note" placeholder="e.g. Called — she will come on Saturday with the fee"></textarea>'+
+    '<label class="perm"><input type="checkbox" id="fu_c" checked> I called or messaged them</label>'+
+    '<label>Status</label><select id="fu_st">'+opt(LEAD_STATUSES.filter(function(s){ return s!=='Enrolled'; }),(l.Status||'New')==='New'?'Contacted':l.Status)+'</select>'+
+    '<label>Next follow-up</label><div class="chips" style="margin:4px 0 8px">'+next.map(function(n){ return '<button type="button" class="chip" onclick="fuPick(this,\''+addDaysIso(n[1])+'\')">'+n[0]+'</button>'; }).join('')+
+      '<button type="button" class="chip" onclick="fuPick(this,\'\')">No more</button></div>'+
+    '<input type="date" id="fu_next" value="'+addDaysIso(3)+'">'+
+    '<label>What to do next time (optional)</label><input id="fu_nn" placeholder="e.g. Remind her about the fee">'+
+    '<div class="err" id="fuerr"></div><div class="row" style="margin-top:10px"><button class="btn secondary" onclick="closeModal()">Cancel</button>'+
+    (l.StudentID?'':'<button class="btn secondary" onclick="closeModal();fuEnroll(\''+esc(l.LeadID)+'\')">Enroll</button>')+
+    '<button class="btn" id="fubtn" onclick="saveFollowUp()">Save</button></div>');
+}
+function fuPick(b,v){ [].forEach.call(b.parentNode.children,function(x){ x.classList.remove('on'); }); b.classList.add('on'); $('fu_next').value=v; }
+function fuEnroll(id){ S.leadFilter={q:'',st:'All'}; go('Leads'); var t=setInterval(function(){ if(S.view==='Leads'&&S.leads){ clearInterval(t); var i=S.leads.map(function(x){return x.LeadID;}).indexOf(id); if(i>=0) enrollLead(i); } },100); setTimeout(function(){ clearInterval(t); },8000); }
+function saveFollowUp(){
+  var l=S.fuLead, st=val('fu_st');
+  if(st==='Lost'&&!confirmBox('Mark '+l.FullName+' as Lost? Their follow-ups stop.')) return;
+  busy($('fubtn'),true);
+  call('apiFollowUp',S.token,l.LeadID,{note:val('fu_note'),contacted:$('fu_c').checked,status:st,next:val('fu_next'),nextNote:val('fu_nn')}).then(function(r){
+    closeModal();
+    S.data.followUps=r.followUps; store('lo_cache',S.data);
+    if(S.leads) S.leads.forEach(function(x,i){ if(x.LeadID===r.lead.LeadID) S.leads[i]=r.lead; });
+    toast(r.lead.FollowUpAt?'Saved · next follow-up '+d(r.lead.FollowUpAt):'Saved · no more follow-ups');
+    chrome(); setAppBadge();
+    if(S.view==='Leads'&&S.leads) drawLeads(); else if(S.view==='Overview') renderStaff();
+  }).catch(function(e){ $('fuerr').textContent=e.message; busy($('fubtn'),false); });
+}
+function followUpCard(){
+  var f=S.data.followUps; if(!f||!can(['leads.view','leads.edit'])) return '';
+  var due=f.list.filter(function(x){ return x.when==='overdue'||x.when==='today'; });
+  if(!due.length&&!f.upcoming) return '';
+  return '<div class="card fucard"><div class="row" style="align-items:center"><h3 style="flex:2;margin:0">'+ic('clock')+' Follow up today'+(due.length?' <span class="pill '+(f.overdue?'bad':'warn')+'">'+f.due+'</span>':'')+'</h3>'+
+    '<div class="actions"><button class="linkbtn" onclick="S.leadFilter={q:\'\',st:\'Due\'};go(\'Leads\')">See all</button></div></div>'+
+    (due.length?due.slice(0,6).map(function(x){
+      return '<div class="list-item"><div style="min-width:0;flex:1"><b>'+esc(x.FullName)+'</b> '+(x.when==='overdue'?'<span class="pill bad">Overdue · '+d(x.FollowUpAt)+'</span>':'')+
+        '<div class="small muted">'+esc([x.CourseInterest,x.FollowUpNote].filter(String).join(' · ')||x.Status)+'</div><div class="small">'+esc(x.Phone||'')+contactLinks(x.Phone,leadGreeting(x))+'</div></div>'+
+        (can('leads.edit')?'<button class="btn sm" onclick="followUpModal(\''+esc(x.LeadID)+'\')">Done</button>':'')+'</div>'; }).join('')+(due.length>6?'<p class="small muted">and '+(due.length-6)+' more…</p>':'')
+      :'<p class="small muted">Nothing due today 🎉 · '+plural(f.upcoming,'follow-up')+' this week.</p>')+'</div>';
+}
+/* Leads count on the menu: follow-ups due (red), otherwise new leads */
+function navBtn(v){
+  var due=fuDue(), n=S.data.summary&&S.data.summary.leadStatus&&S.data.summary.leadStatus.New;
+  var badge=v==='Leads'?(due?'<span class="badge due" title="Follow-ups due">'+due+'</span>':(n?'<span class="badge" title="New leads">'+n+'</span>':'')):'';
+  return '<button class="'+(S.view===v?'on':'')+'" onclick="go(\''+v+'\')">'+ic(NAV_META[v][0])+'<span>'+NAV_META[v][1]+'</span>'+badge+'</button>';
+}
+function chrome(){
+  var u=S.data.user, views=myViews(), name=u.name||u.loginId, due=fuDue();
+  document.body.className=views?'app':'app solo';
+  var groups=!views?[]:NAV_GROUPS.map(function(g){ return [g[0],g[1].filter(function(v){return views.indexOf(v)>=0;})]; }).filter(function(g){return g[1].length;});
+  var srch=isStaff()?'<button class="srchbtn" onclick="openSearch()">'+ic('search')+'<span>Search</span><kbd>/</kbd></button>':'';
+  $('side').innerHTML='<div class="brand"><img src="'+LOGO.light+'" alt="'+esc(S.data.academy)+'"></div>'+srch+'<nav class="nav">'+
+    groups.map(function(g){ return (g[0]?'<div class="sect">'+g[0]+'</div>':'')+g[1].map(navBtn).join(''); }).join('')+'</nav>'+
+    '<div class="me">'+avatar(name,true)+'<div class="who"><b>'+esc(name)+'</b><span>'+esc(u.role)+'</span></div>'+
+    '<button class="iconbtn" title="Change PIN" onclick="openChangePin()">'+ic('key')+'</button><button class="iconbtn" title="Log out" onclick="logout()">'+ic('logout')+'</button></div>';
+  $('topbar').innerHTML='<div class="mbrand"><img src="'+LOGO.light+'" alt="'+esc(S.data.academy)+'"></div>'+
+    '<div class="crumb">'+(views?esc(u.role)+' · <b>'+esc(S.view||'')+'</b>':'<b>'+esc(S.data.academy)+'</b> portal')+' &nbsp;·&nbsp; '+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+'</div>'+
+    (isStaff()?'<button class="iconbtn tsearch" title="Search" onclick="openSearch()">'+ic('search')+'</button>':'')+
+    '<button class="iconbtn" title="Account" onclick="accountSheet()" style="width:auto">'+avatar(name,true)+'</button>';
+  if(views){
+    var prim=mobilePrimary(), more=views.filter(function(v){return prim.indexOf(v)<0;});
+    var bdg=function(v){ return v==='Leads'&&due?'<span class="nbadge">'+due+'</span>':''; };
+    $('bottomnav').innerHTML=prim.map(function(v){ return '<button class="'+(S.view===v?'on':'')+'" onclick="go(\''+v+'\')">'+ic(NAV_META[v][0])+'<span>'+NAV_META[v][1]+'</span>'+bdg(v)+'</button>'; }).join('')+
+      (more.length?'<button class="'+(more.indexOf(S.view)>=0?'on':'')+'" onclick="moreSheet()">'+ic('grid')+'<span>More</span>'+(more.indexOf('Leads')>=0&&due?'<span class="nbadge">'+due+'</span>':'')+'</button>':'');
+  } else $('bottomnav').innerHTML='';
+  setAppBadge();
+}
+
+/* Home screen: follow-ups first; teachers see their classes */
+function renderOverview(){
+  var u=S.data.user, first=String(u.name||u.loginId).split(' ')[0];
+  var h=(myViews()?'':offlineBanner())+'<div class="greet"><div><p>'+greeting()+'</p><h1>'+esc(first)+'</h1></div>';
+  var m=S.data.summary||{leadStatus:{}};
+  h+='<div class="actions">'+(can(['leads.view','leads.edit'])?'<button class="btn secondary" onclick="go(\'Leads\')">'+ic('inbox')+' Leads'+(m.leadStatus.New?' · '+m.leadStatus.New+' new':'')+'</button>':'')+
+      (can('students.register')?'<button class="btn" onclick="go(\'Register\')">'+ic('plus')+' Register a student</button>':'')+
+      (can('fees.collect')&&!can('students.register')?'<button class="btn" onclick="go(\'Fees\')">'+ic('receipt')+' Take a payment</button>':'')+'</div></div>';
+  h+=followUpCard();
+  if(S.data.summary){
+    h+='<div class="grid g3">'+
+      kpi(m.activeStudents,'Active students','cap','navy')+kpi(m.leads,'Leads · '+m.leadsThisMonth+' this month','inbox','gold')+
+      kpi(m.readyToGraduate,'Ready to graduate','target','ok')+kpi(money(m.feesOutstanding),'Fees outstanding','receipt','bad')+
+      kpi(pct(m.avgAttendance),'Average attendance','calendar','')+kpi(m.graduated,'Graduated','check','ok')+'</div>'+
+      '<div class="card" style="margin-top:12px"><h3>Lead pipeline</h3>'+Object.keys(m.leadStatus).map(function(k){
+        var max=Math.max.apply(null,Object.keys(m.leadStatus).map(function(x){return m.leadStatus[x];}).concat([1]));
+        return '<div class="small" style="display:flex;gap:8px;align-items:center"><span style="width:90px">'+esc(k)+'</span><div class="bar" style="flex:1"><div style="width:'+(m.leadStatus[k]/max*100)+'%"></div></div><b style="width:30px;text-align:right">'+m.leadStatus[k]+'</b></div>';
+      }).join('')+'</div>';
+  }
+  var teaching=S.data.staff.courses.length>0;
+  if(teaching||!myViews()) h+='<h2>'+(can('courses.teach_all')?'Courses':'My classes')+'</h2>';
+  if(!teaching && !myViews()) h+='<div class="card">'+empty('book','No classes assigned to you yet. Ask the office to set you as the teacher of a class.')+'</div>';
+  if(!teaching && myViews() && !S.data.summary && !S.data.followUps) h+='<div class="card">'+empty('grid','Use the menu to get started.')+'</div>';
+  h+='<div class="grid">'+S.data.staff.courses.map(function(c){
+    var cls=c.classes||[], showCls=cls.length>1||(cls[0]&&cls[0].label&&cls[0].label!=='Main class');
+    return '<div class="card clickable course-tile" style="margin:0" onclick="openCourse(\''+esc(c.CourseID)+'\')"><div style="display:flex;gap:12px;align-items:center">'+
+      '<div class="kpi" style="padding:0;border:0;box-shadow:none;background:none"><div class="ic navy">'+ic('book')+'</div></div><div style="min-width:0"><h3 style="margin:0">'+esc(c.CourseName)+'</h3>'+
+      '<div class="muted small">'+esc(c.CourseID)+' · '+esc(c.Status)+'</div></div></div>'+
+      (showCls?'<div class="tile-cls">'+cls.map(function(x){ return '<button class="linkbtn small" onclick="event.stopPropagation();openCourse(\''+esc(c.CourseID)+'\',\''+esc(x.ClassID)+'\')">'+ic('pin')+' '+esc(x.label)+' ('+x.students+')</button>'; }).join('')+'</div>':'')+
+      '<div style="margin-top:12px;display:flex;gap:8px;align-items:center" class="small">'+ic('users')+' '+plural(c.students,'student')+
+      (c.toGrade?' <span class="pill warn" style="margin-left:auto">'+c.toGrade+' to grade</span>':'')+'</div></div>';
+  }).join('')+'</div>';
+  target().innerHTML=h;
+}
+
+/* Leads list: follow-up filter, follow-up button and class */
+function leadClassLabel(l){
+  if(!l.ClassID) return '';
+  var cl=null; (S.leadCourses||[]).forEach(function(c){ (c.classes||[]).forEach(function(x){ if(x.ClassID===l.ClassID) cl=x; }); });
+  return cl?cl.label:'';
+}
+function drawLeads(){
+  var f=S.leadFilter;
+  var counts={}; S.leads.forEach(function(l){ counts[l.Status||'New']=(counts[l.Status||'New']||0)+1; });
+  var openCount=S.leads.filter(function(l){ return ['Enrolled','Lost'].indexOf(l.Status)<0; }).length;
+  var dueCount=S.leads.filter(isDue).length;
+  var chips=[{v:'Due',t:'Follow up ('+dueCount+')'},{v:'Open',t:'Open ('+openCount+')'},{v:'All',t:'All ('+S.leads.length+')'}].concat(LEAD_STATUSES.map(function(s){return {v:s,t:s+' ('+(counts[s]||0)+')'};}));
+  target().innerHTML='<div class="row" style="align-items:center"><h1 style="flex:2">Leads</h1>'+
+    (can('leads.edit')?'<div class="actions"><button class="btn sm" onclick="editLead()">＋ Add lead</button> <button class="btn sm secondary" id="ibtn" onclick="runImport(this)">Import forms</button></div>':'')+'</div>'+
+    '<input id="lq" placeholder="Search name, phone, course…" value="'+esc(f.q)+'" oninput="S.leadFilter.q=this.value;drawLeadList()">'+
+    '<div class="chips">'+chips.map(function(c){ return '<button class="chip'+(f.st===c.v?' on':'')+(c.v==='Due'&&dueCount?' due':'')+'" onclick="S.leadFilter.st=\''+c.v+'\';drawLeads()">'+esc(c.t)+'</button>'; }).join('')+'</div>'+
+    '<div id="llist"></div>';
+  drawLeadList();
+}
+function isDue(l){ var dd=dayDiff(l.FollowUpAt); return dd!==null&&dd<=0&&['Enrolled','Lost'].indexOf(l.Status)<0; }
+function drawLeadList(){
+  var f=S.leadFilter, q=f.q.toLowerCase();
+  var rows=S.leads.filter(function(l){
+    var st=l.Status||'New';
+    if(f.st==='Due'&&!isDue(l)) return false;
+    if(f.st==='Open' && (st==='Enrolled'||st==='Lost')) return false;
+    if(['Open','All','Due'].indexOf(f.st)<0 && st!==f.st) return false;
+    return !q || [l.FullName,l.Phone,l.Email,l.CourseInterest,l.Source,l.Location,leadClassLabel(l)].join(' ').toLowerCase().indexOf(q)>=0;
+  });
+  if(f.st==='Due') rows.sort(function(a,b){ return new Date(a.FollowUpAt)-new Date(b.FollowUpAt); });
+  $('llist').innerHTML = !rows.length? '<div class="card muted">'+(f.st==='Due'?'No follow-ups due today 🎉':'No leads here.')+'</div>' : rows.slice(0,200).map(function(l){
+    var i=S.leads.indexOf(l), cl=leadClassLabel(l);
+    return '<div class="card lead"><div class="list-item" style="padding:0;border:none"><div class="who">'+avatar(l.FullName)+'<div style="flex:1;min-width:0"><b>'+esc(l.FullName)+'</b> '+leadPill(l.Status)+' '+fuPill(l)+
+      '<div class="small">'+esc(l.Phone)+contactLinks(l.Phone,leadGreeting(l))+(l.Email?' · '+esc(l.Email):'')+'</div>'+
+      '<div class="small muted">'+(l.CourseInterest?'Interested in <b>'+esc(l.CourseInterest)+'</b>'+(cl?' ('+esc(cl)+')':'')+' · ':'')+esc(l.Source||'')+' · '+d(l.Timestamp)+'</div>'+
+      (l.FollowUpNote&&l.FollowUpAt?'<div class="small" style="margin-top:4px">'+ic('clock')+' '+esc(l.FollowUpNote)+'</div>':'')+
+      (l.Notes?'<div class="small" style="margin-top:6px;white-space:pre-wrap;background:#F7F9FC;border-radius:8px;padding:6px 9px">'+esc(String(l.Notes).slice(-160))+'</div>':'')+'</div></div>'+
+      (can('leads.edit')?'<div class="lead-actions"><select onchange="quickStatus('+i+',this.value)">'+opt(LEAD_STATUSES,l.Status||'New')+'</select>'+
+      '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn sm'+(isDue(l)?'':' secondary')+'" onclick="followUpModal(\''+esc(l.LeadID)+'\')">'+ic('clock')+' Follow up</button><button class="btn sm secondary" onclick="editLead('+i+')">Edit</button>'+
+      (l.StudentID?'<span class="pill ok" style="align-self:center">'+esc(l.StudentID)+'</span>':'<button class="btn sm" onclick="enrollLead('+i+')">Enroll</button>')+'</div></div>':
+      (l.StudentID?'<span class="pill ok">'+esc(l.StudentID)+'</span>':''))+'</div></div>';
+  }).join('')+(rows.length>200?'<p class="muted small">Showing first 200 — search to narrow down.</p>':'');
+}
+function editLead(i){
+  var l=i===undefined?{}:S.leads[i], isNew=!l.LeadID;
+  modal('<h3>'+(l.LeadID?'Edit lead':'New lead')+'</h3>'+
+    '<label>Full name *</label><input id="lf_FullName" value="'+esc(l.FullName)+'">'+
+    '<div class="row"><div><label>Phone</label><input id="lf_Phone" inputmode="tel" value="'+esc(l.Phone)+'"></div><div><label>Email</label><input id="lf_Email" type="email" value="'+esc(l.Email)+'"></div></div>'+
+    '<div class="row"><div><label>Gender</label><select id="lf_Gender">'+opt(['','Female','Male'],l.Gender)+'</select></div><div><label>Age</label><input id="lf_Age" type="number" value="'+esc(l.Age)+'"></div></div>'+
+    '<label>Location / community</label><input id="lf_Location" value="'+esc(l.Location)+'">'+
+    '<label>Course of interest</label><select id="lf_CourseInterest" onchange="leadClassPick()"><option value="">—</option>'+S.leadCourses.map(function(c){ return '<option'+(c.CourseName===l.CourseInterest?' selected':'')+'>'+esc(c.CourseName)+'</option>'; }).join('')+
+      (l.CourseInterest && !S.leadCourses.some(function(c){return c.CourseName===l.CourseInterest;})?'<option selected>'+esc(l.CourseInterest)+'</option>':'')+'</select>'+
+    '<div id="lf_clswrap"></div>'+
+    '<div class="row"><div><label>Source</label><input id="lf_Source" placeholder="Facebook, church, walk-in…" value="'+esc(l.Source)+'"></div><div><label>Status</label><select id="lf_Status">'+opt(LEAD_STATUSES.filter(function(s){return s!=='Enrolled'||l.StudentID;}),l.Status||'New')+'</select></div></div>'+
+    '<div class="row"><div><label>Follow up on</label><input type="date" id="lf_FollowUpAt" value="'+(isNew?isoDay():(l.FollowUpAt?isoDay(l.FollowUpAt):''))+'"></div>'+
+    '<div style="flex:2"><label>What to do then</label><input id="lf_FollowUpNote" placeholder="e.g. Call about the January class" value="'+esc(l.FollowUpNote)+'"></div></div>'+
+    '<label>Notes (follow-up calls, questions…)</label><textarea id="lf_Notes">'+esc(l.Notes)+'</textarea><div class="err" id="lferr"></div>'+
+    '<div class="row" style="margin-top:10px">'+(l.LeadID&&!l.StudentID?'<button class="btn danger" onclick="deleteLead(\''+esc(l.LeadID)+'\')">Delete</button>':'')+
+    '<button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="lfbtn" onclick="saveLead(\''+esc(l.LeadID||'')+'\')">Save</button></div>');
+  S.lfClass=l.ClassID||''; leadClassPick();
+}
+function leadClassPick(){
+  var w=$('lf_clswrap'); if(!w) return;
+  var c=S.leadCourses.filter(function(x){ return x.CourseName===val('lf_CourseInterest'); })[0], cls=c&&c.classes||[];
+  w.innerHTML=cls.length>1?'<label>Class / venue</label><select id="lf_ClassID"><option value="">— not decided —</option>'+cls.map(function(x){ return '<option value="'+esc(x.ClassID)+'"'+(x.ClassID===S.lfClass?' selected':'')+'>'+esc(classChoiceLabel(x))+'</option>'; }).join('')+'</select>':'';
+}
+function saveLead(id){
+  var o={LeadID:id||undefined};
+  ['FullName','Phone','Email','Gender','Age','Location','CourseInterest','Source','Status','Notes','FollowUpAt','FollowUpNote'].forEach(function(f){ o[f]=val('lf_'+f); });
+  o.ClassID=$('lf_ClassID')?val('lf_ClassID'):'';
+  busy($('lfbtn'),true);
+  call('apiSaveLead',S.token,o).then(function(){ closeModal(); toast('Lead saved'); refreshFollowUps(); vLeads(); })
+    .catch(function(e){ $('lferr').textContent=e.message; busy($('lfbtn'),false); });
+}
+function refreshFollowUps(){ _call('apiBootstrap',S.token).then(function(b){ S.data=b; store('lo_cache',b); chrome(); }).catch(function(){}); }
+
+/* ---------- Messages: one by one through WhatsApp or SMS ---------- */
+function openMsg(ch,phone,text){
+  var url=ch==='whatsapp'?'https://wa.me/'+intlPhone(phone)+'?text='+encodeURIComponent(text):'sms:'+String(phone).replace(/[^\d+]/g,'')+'?body='+encodeURIComponent(text);
+  var a=document.createElement('a'); a.href=url; if(ch==='whatsapp'){ a.target='_blank'; a.rel='noopener'; }
+  document.body.appendChild(a); a.click(); a.remove();
+}
+var MQ=null;
+/* o = {title, items:[{name, sub, text, phones:[{label, phone}], log:{kind,…}}], after} */
+function msgQueue(o){ MQ=o; MQ.i=0; MQ.sent=0; modal('<div id="mq"></div>'); mqDraw(); }
+function mqDraw(){
+  var box=$('mq'); if(!box||!MQ) return;
+  var n=MQ.items.length;
+  if(MQ.i>=n){
+    box.innerHTML='<h3>'+ic('check')+' Done</h3><p>'+MQ.sent+' of '+plural(n,'message')+' sent.</p><div class="row"><button class="btn secondary" onclick="MQ.i=0;mqDraw()">Start again</button><button class="btn" onclick="closeModal();'+(MQ.after||'')+'">Close</button></div>'; return;
+  }
+  var it=MQ.items[MQ.i];
+  box.innerHTML='<div class="row" style="align-items:center"><h3 style="flex:2;margin:0">'+esc(MQ.title)+'</h3><span class="pill">'+(MQ.i+1)+' of '+n+'</span></div>'+
+    '<div class="bar" style="margin:10px 0"><div style="width:'+Math.round(MQ.i/n*100)+'%"></div></div>'+
+    '<div class="mq-who"><b>'+esc(it.name)+'</b>'+(it.done?' <span class="pill ok">Sent</span>':'')+'<div class="small muted">'+esc(it.sub||'')+'</div></div>'+
+    '<label>Message</label><textarea id="mq_t" rows="5">'+esc(it.text)+'</textarea>'+
+    (it.phones.length?it.phones.map(function(p,j){ return '<div class="mq-ph"><div class="small"><b>'+esc(p.label)+'</b> · '+esc(p.phone)+'</div><div class="mq-btns">'+
+      '<button class="btn sm wa" onclick="mqSend('+j+',\'whatsapp\')">WhatsApp</button><button class="btn sm secondary" onclick="mqSend('+j+',\'sms\')">SMS</button></div></div>'; }).join('')
+      :'<p class="small err">No phone number saved for '+esc(it.name)+'.</p>')+
+    '<div class="row" style="margin-top:14px"><button class="btn secondary" onclick="mqMove(-1)"'+(MQ.i?'':' disabled')+'>← Back</button><button class="btn secondary" onclick="mqMove(1)">Skip →</button><button class="btn secondary" onclick="closeModal()">Stop</button></div>'+
+    '<p class="small muted" style="margin-top:8px">Each tap opens WhatsApp or your SMS app with the message ready — press send there, then come back for the next one.</p>';
+}
+function mqMove(k){ if(!MQ) return; var t=$('mq_t'); if(t&&MQ.items[MQ.i]) MQ.items[MQ.i].text=t.value; MQ.i=Math.max(0,MQ.i+k); mqDraw(); }
+function mqSend(j,ch){
+  var it=MQ.items[MQ.i], p=it.phones[j], text=$('mq_t').value;
+  it.text=text; openMsg(ch,p.phone,text);
+  if(it.log){ var l={}; Object.keys(it.log).forEach(function(k){ l[k]=it.log[k]; }); l.channel=ch; l.phone=p.phone; l.message=text.slice(0,500); call('apiLogContact',S.token,[l]).catch(function(){}); }
+  if(!it.done){ it.done=true; MQ.sent++; }
+  setTimeout(function(){ mqMove(1); },500);
+}
+
+/* ---------- Fee reminders ---------- */
+function feeText(b){
+  var f=S.fees||{}, t=f.reminderText||'Hello {name}, this is a reminder from {academy}. Your balance for {course} is {balance}. Thank you!';
+  return t.replace(/\{name\}/g,firstName(b.StudentName)).replace(/\{course\}/g,b.CourseName).replace(/\{balance\}/g,money(b.Balance,b.FeeCurrency))
+    .replace(/\{academy\}/g,f.academy||S.data.academy||'').replace(/\{phone\}/g,f.academyPhone||S.data.academyPhone||'');
+}
+function feeItem(b){
+  var phones=[]; if(b.Phone) phones.push({label:'Student',phone:b.Phone});
+  (b.Parents||[]).forEach(function(p){ if(!phones.some(function(x){ return intlPhone(x.phone)===intlPhone(p); })) phones.push({label:'Parent'+(b.GuardianName?' ('+b.GuardianName+')':''),phone:p}); });
+  return {name:b.StudentName, sub:b.CourseName+(b.ClassName?' · '+b.ClassName:'')+' · owes '+money(b.Balance,b.FeeCurrency)+(b.LastReminded?' · last reminded '+d(b.LastReminded):''),
+    text:feeText(b), phones:phones, log:{kind:'fee',enrollmentId:b.EnrollmentID,studentId:b.StudentID}};
+}
+function feeReminders(){
+  var all=S.fees.balances, notRecent=all.filter(function(b){ var x=dayDiff(b.LastReminded); return x===null||x<-6; });
+  modal('<h3>'+ic('msg')+' Send fee reminders</h3><p class="small muted">The app opens WhatsApp or SMS with a ready message for each student, one by one. You press send. Change the message in Settings.</p>'+
+    '<div class="mq-who small" style="white-space:pre-wrap">'+esc(all[0]?feeText(all[0]):'')+'</div>'+
+    '<div class="sheetnav" style="margin-top:12px"><button onclick="feeStart(false)">'+ic('users')+'<span>Everyone with a balance ('+all.length+')</span></button>'+
+    '<button onclick="feeStart(true)">'+ic('clock')+'<span>Not reminded in the last 7 days ('+notRecent.length+')</span></button></div>');
+}
+function feeStart(recentOnly){
+  var list=S.fees.balances.filter(function(b){ if(!recentOnly) return true; var x=dayDiff(b.LastReminded); return x===null||x<-6; });
+  closeModal();
+  if(!list.length){ toast('Nobody to remind.'); return; }
+  msgQueue({title:'Fee reminders', items:list.map(feeItem), after:'vFees()'});
+}
+function remindOne(eid){ var b=S.fees.balances.filter(function(x){ return x.EnrollmentID===eid; })[0]; if(b) msgQueue({title:'Fee reminder', items:[feeItem(b)], after:'vFees()'}); }
+function vFees(){
+  loading();
+  call('apiFees',S.token).then(function(r){
+    S.fees=r; var t=r.totals;
+    var byc=Object.keys(t.outstandingByCurrency||{}).filter(function(c){return t.outstandingByCurrency[c];}).map(function(c){return money(t.outstandingByCurrency[c],c);}).join(' + ');
+    target().innerHTML='<h1>Fees</h1><div class="grid">'+kpi(money(t.outstanding),'Outstanding'+(byc?' ('+byc+')':''))+kpi(money(t.thisMonth),'Collected this month')+
+      kpi(money(t.paid),'Collected total')+kpi(money(t.due),'Total fees billed')+'</div>'+
+      '<div class="row" style="align-items:center"><h2 style="flex:2">Students with a balance ('+r.balances.length+')</h2>'+(r.balances.length?'<div class="actions"><button class="btn sm wa" onclick="feeReminders()">'+ic('msg')+' Send fee reminders</button></div>':'')+'</div>'+
+      '<input placeholder="Search…" oninput="drawBalances(this.value)"><div id="blist"></div>'+
+      '<h2>Recent payments</h2><div class="card">'+(r.payments.length?'<div class="tbl-wrap"><table class="stack"><tr><th>Date</th><th>Student</th><th>Amount</th><th>Receipt</th></tr>'+
+        r.payments.map(function(p){ return '<tr><td>'+d(p.PaidOn)+'</td><td><b>'+esc(p.StudentName)+'</b></td><td data-l="Amount">'+money(p.Amount,p.Currency)+' · '+esc(p.Method)+'</td><td><a href="#" onclick="showReceipt(\''+esc(p.PaymentID)+'\');return false;">'+esc(p.PaymentID)+'</a></td></tr>'; }).join('')+
+        '</table></div>':'<p class="muted">No payments yet.</p>')+'</div>';
+    drawBalances('');
+  }).catch(failView);
+}
+function drawBalances(q){
+  q=String(q||'').toLowerCase();
+  var rows=S.fees.balances.filter(function(b){ return !q||[b.StudentName,b.StudentID,b.CourseName,b.Phone,b.ClassName].join(' ').toLowerCase().indexOf(q)>=0; });
+  S.paySponsors=S.paySponsors||{}; rows.forEach(function(b){ S.paySponsors[b.EnrollmentID]=b.sponsors||[]; });
+  $('blist').innerHTML=!rows.length?'<div class="card">'+empty('check','Nobody owes fees 🎉')+'</div>':'<div class="card">'+rows.map(function(b){
+    return '<div class="list-item"><div><b>'+esc(b.StudentName)+'</b> <span class="small muted">'+esc(b.StudentID)+'</span>'+contactLinks(b.Phone,feeText(b))+
+      '<div class="small">'+esc(b.CourseName)+(b.ClassName?' · '+esc(b.ClassName):'')+' · paid '+money(b.FeePaid,b.FeeCurrency)+' of '+money(b.FeeDue,b.FeeCurrency)+'</div>'+
+      (b.LastReminded?'<div class="small muted">'+ic('msg')+' Reminded '+d(b.LastReminded)+'</div>':'')+'</div>'+
+      '<div style="text-align:right"><b style="color:var(--bad)">'+money(b.Balance,b.FeeCurrency)+'</b>'+((b.sponsors||[]).length?'<div class="small muted">'+ic('heart')+' '+esc(b.sponsors.map(function(x){return x.name;}).join(', '))+'</div>':'')+
+      '<div style="margin-top:6px;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap"><button class="btn sm secondary" onclick="remindOne(\''+esc(b.EnrollmentID)+'\')">Remind</button>'+
+      (can('fees.collect')?'<button class="btn sm" onclick="payModal(\''+esc(b.EnrollmentID)+'\','+b.Balance+',vFees,\''+esc(b.FeeCurrency)+'\')">Record payment</button>':'')+'</div></div></div>';
+  }).join('')+'</div>';
+}
+
+/* ---------- Message a whole class (students and/or parents) ---------- */
+function mcRecipients(){
+  var c=S.course, st=$('mc_st')&&$('mc_st').checked, pa=$('mc_pa')&&$('mc_pa').checked, out=[], seen={};
+  c.roster.forEach(function(s){
+    var add=function(ph,who){ var k=intlPhone(ph); if(!k||seen[k]) return; seen[k]=1; out.push({name:s.FullName,phone:ph,who:who,studentId:s.StudentID}); };
+    if(st&&s.Phone) add(s.Phone,'Student');
+    if(pa) (s.Parents||[]).forEach(function(p){ add(p,'Parent'); });
+  });
+  return out;
+}
+function messageClass(){
+  var c=S.course, cur=(c.classes||[]).filter(function(x){ return x.ClassID===c.classId; })[0];
+  var label=cur&&c.classes.length>1?cur.label:c.course.CourseName;
+  var noPhone=c.roster.filter(function(s){ return !s.Phone; }).length;
+  modal('<h3>'+ic('msg')+' Message '+esc(label)+'</h3>'+
+    '<label>Message</label><textarea id="mc_text" rows="5">Hello {name}, this is '+esc(S.data.academy||'')+' ('+esc(c.course.CourseName)+'). </textarea>'+
+    '<div class="small muted">{name} becomes the student\'s first name.</div>'+
+    '<div class="row" style="margin-top:8px"><label class="perm"><input type="checkbox" id="mc_st" checked onchange="mcCount()"> Students</label><label class="perm"><input type="checkbox" id="mc_pa" onchange="mcCount()"> Parents</label></div>'+
+    '<div class="small" id="mc_n"></div>'+(noPhone?'<div class="small muted">'+plural(noPhone,'student')+' with no phone number saved.</div>':'')+
+    '<div class="sheetnav" style="margin-top:12px"><button onclick="mcQueue()">'+ic('msg')+'<span>WhatsApp or SMS one by one</span></button>'+
+    '<button onclick="mcSmsAll()">'+ic('phone')+'<span>One SMS to everyone</span></button>'+
+    '<button onclick="mcCopy()">'+ic('file')+'<span>Copy the numbers</span></button></div>'+
+    '<p class="small muted" style="margin-top:10px">Tip: paste the copied numbers into a WhatsApp <b>broadcast list</b> or group to message everyone at once. “One SMS to everyone” works best on Android.</p>');
+  mcCount();
+}
+function mcCount(){ var r=mcRecipients(); if($('mc_n')) $('mc_n').innerHTML='<b>'+plural(r.length,'phone number')+'</b> selected'; }
+function mcLog(ch,list,text){ call('apiLogContact',S.token,list.slice(0,300).map(function(r){ return {kind:'class',channel:ch,classId:courseClassSel(),studentId:r.studentId,phone:r.phone,message:String(text||'').slice(0,300)}; })).catch(function(){}); }
+function mcQueue(){
+  var list=mcRecipients(), text=val('mc_text');
+  if(!list.length){ toast('No phone numbers selected.'); return; }
+  closeModal();
+  msgQueue({title:'Class message', items:list.map(function(r){ return {name:r.name+(r.who==='Parent'?' — parent':''), sub:r.who, text:text.replace(/\{name\}/g,firstName(r.name)),
+    phones:[{label:r.who,phone:r.phone}], log:{kind:'class',classId:courseClassSel(),studentId:r.studentId}}; })});
+}
+function mcSmsAll(){
+  var list=mcRecipients(), text=val('mc_text').replace(/\s*\{name\}/g,'');
+  if(!list.length){ toast('No phone numbers selected.'); return; }
+  var a=document.createElement('a'); a.href='sms:'+list.map(function(r){ return String(r.phone).replace(/[^\d+]/g,''); }).join(',')+'?body='+encodeURIComponent(text);
+  document.body.appendChild(a); a.click(); a.remove();
+  mcLog('sms-group',list,text);
+}
+function mcCopy(){ var list=mcRecipients(); if(!list.length){ toast('No phone numbers selected.'); return; } copyText(list.map(function(r){ return '+'+intlPhone(r.phone); }).join('\n')); mcLog('copy',list,''); }
+
+/* ---------- Student record and student page: the class ---------- */
+var _drawStudent=drawStudent;
+drawStudent=function(){
+  _drawStudent();
+  var r=S.rec, E=can('students.edit');
+  var items=document.querySelectorAll('#view .card .list-item');
+  r.enrollments.forEach(function(e,k){
+    var it=items[k]; if(!it) return;
+    var box=it.firstElementChild; if(!box) return;
+    if(e.ClassName&&e.classCount>1) box.querySelector('b').insertAdjacentHTML('afterend',' <span class="pill info">'+ic('pin')+' '+esc(e.ClassName)+'</span>');
+    var act=it.querySelector('.lead-actions');
+    if(act&&E&&e.classCount>1&&e.Status!=='Withdrawn') act.insertAdjacentHTML('beforeend','<button class="btn sm secondary" onclick="moveFromStudent(\''+esc(e.EnrollmentID)+'\')">Move class</button>');
+  });
+};
+
+/* ---------- Registration page: choose a venue / class ---------- */
+var _renderPublic=renderPublic;
+renderPublic=function(){
+  _renderPublic();
+  var t=setInterval(function(){
+    if(!S.pub||!document.querySelector('.pub-card')) return;
+    clearInterval(t);
+    (S.pub.courses||[]).forEach(function(c){
+      if(!c.classes||!c.classes.length) return;
+      var inp=document.querySelector('input[name=pfc][value="'+c.CourseID.replace(/"/g,'')+'"]'); if(!inp) return;
+      var lab=inp.closest('label');
+      lab.insertAdjacentHTML('afterend','<div class="pf-cls" data-c="'+esc(c.CourseID)+'" style="display:none"><div class="small" style="font-weight:600;margin:2px 0 6px">Choose where and when:</div>'+c.classes.map(function(x){
+        return '<label class="course-opt sub"><input type="radio" name="pfcl" value="'+esc(x.ClassID)+'"'+(c.classes.length===1?' checked':'')+'><span><b>'+esc(x.Venue||x.label)+'</b>'+(x.Schedule?' <span class="muted">· '+esc(x.Schedule)+'</span>':'')+
+          (x.StartDate?' <span class="muted">· starts '+d(x.StartDate)+'</span>':'')+(x.seatsLeft!=null&&x.seatsLeft<=5?' <span class="pill warn">'+plural(x.seatsLeft,'seat')+' left</span>':'')+
+          (x.Fee!==''&&x.Fee!=null&&(x.Fee!==c.Fee||x.FeeCurrency!==c.FeeCurrency)?' <span class="muted">· '+esc(x.FeeCurrency)+' '+Number(x.Fee).toLocaleString()+'</span>':'')+'</span></label>'; }).join('')+'</div>');
+    });
+    var show=function(){ var on=document.querySelector('input[name=pfc]:checked'); [].forEach.call(document.querySelectorAll('.pf-cls'),function(b){ var vis=on&&b.getAttribute('data-c')===on.value; b.style.display=vis?'block':'none'; if(!vis) [].forEach.call(b.querySelectorAll('input'),function(i){ if(b.querySelectorAll('input').length>1) i.checked=false; }); }); };
+    [].forEach.call(document.querySelectorAll('input[name=pfc]'),function(i){ i.addEventListener('change',show); });
+    show();
+  },50);
+  setTimeout(function(){ clearInterval(t); },15000);
+};
+var _submitPublic=submitPublic;
+submitPublic=function(){
+  var c=document.querySelector('input[name=pfc]:checked');
+  var course=c&&(S.pub.courses||[]).filter(function(x){ return x.CourseID===c.value; })[0];
+  var cl=document.querySelector('.pf-cls[data-c="'+(c?c.value.replace(/"/g,''):'')+'"] input[name=pfcl]:checked');
+  if(course&&course.classes&&course.classes.length>1&&!cl){ $('pferr').textContent='Please choose where and when you want to attend.'; return; }
+  S.pubClass=cl?cl.value:'';
+  return _submitPublic();
+};
+
+/* ---------- One search box ---------- */
+var GS={t:null,n:0};
+function openSearch(){
+  if(!isStaff()) return;
+  if(S.offline){ toast('Connect to the internet to search.'); return; }
+  modal('<div class="gsearch"><div class="gs-in">'+ic('search')+'<input id="gs_q" placeholder="Search students, leads, receipts, courses, venues…" autocomplete="off" oninput="gsType()"></div>'+
+    '<div id="gs_r" class="small muted" style="margin-top:12px">Type a name, a phone number (4+ digits), a receipt number, a course or a venue.</div></div>');
+  setTimeout(function(){ if($('gs_q')) $('gs_q').focus(); },60);
+}
+function gsType(){
+  clearTimeout(GS.t);
+  var q=val('gs_q');
+  if(q.replace(/\s/g,'').length<2){ $('gs_r').innerHTML='Type at least 2 letters.'; return; }
+  GS.t=setTimeout(function(){
+    var n=++GS.n; $('gs_r').innerHTML='Searching…';
+    call('apiSearch',S.token,q).then(function(r){
+      if(n!==GS.n||!$('gs_r')) return;
+      var ICN={student:'cap',lead:'inbox',payment:'receipt',sponsor:'heart',course:'book',staff:'users'};
+      $('gs_r').innerHTML=!r.groups.length?'Nothing found for “'+esc(q)+'”.':r.groups.map(function(g){
+        return '<div class="gs-g"><div class="sect">'+esc(g.label)+'</div>'+g.items.map(function(it){
+          return '<button class="gs-it" onclick="gsOpen(\''+g.type+'\',\''+esc(it.id)+'\',\''+esc(it.title).replace(/'/g,'')+'\')">'+ic(ICN[g.type]||'dot')+'<span><b>'+esc(it.title)+'</b><small>'+esc(it.sub)+'</small></span></button>';
+        }).join('')+(g.more?'<div class="small muted" style="padding:4px 10px">+'+g.more+' more — type more of the name</div>':'')+'</div>';
+      }).join('');
+    }).catch(function(e){ if($('gs_r')) $('gs_r').innerHTML='<span class="err">'+esc(e.message)+'</span>'; });
+  },280);
+}
+function gsOpen(t,id,title){
+  closeModal();
+  if(t==='student'){
+    if(can(['students.view','students.edit'])){ S.view='Students'; S.tab=null; S.studentId=id; window.scrollTo(0,0); renderStaff(); }
+    else { S.view='Fees'; renderStaff(); }
+  } else if(t==='lead'){ S.leadFilter={q:title,st:'All'}; go('Leads'); }
+  else if(t==='payment') showReceipt(id);
+  else if(t==='sponsor'){ S.view='Sponsors'; S.sponsorId=id; renderStaff(); }
+  else if(t==='course') openCourse(id);
+  else if(t==='staff') go('Staff');
+}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||!S.data||!isStaff()) return;
+  var ae=document.activeElement; if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+  if(document.querySelector('.modal-bg')) return;
+  e.preventDefault(); openSearch();
+});
+
+/* ---------- Activity record ---------- */
+var ACT_NAMES={Leads:'Leads',Students:'Students',Enrollments:'Enrollments',Payments:'Payments',Courses:'Courses',Classes:'Classes',Users:'Logins',Roles:'Roles',Guardians:'Parents',
+  Sponsors:'Sponsors',Sponsorships:'Sponsorships',Accounts:'Accounts',Transactions:'Finance',Budgets:'Budgets',Settings:'Settings',ImportSources:'Google Forms',Website:'Website',Messages:'Messages'};
+function vActivity(){
+  S.actF=S.actF||{q:'',table:'',who:'',days:30};
+  loading();
+  call('apiActivity',S.token,S.actF).then(function(r){ S.act=r; drawActivity(); }).catch(failView);
+}
+function drawActivity(){
+  var f=S.actF, r=S.act, byDay={}, order=[];
+  r.rows.forEach(function(x){ var k=isoDay(x.Timestamp); if(!byDay[k]){ byDay[k]=[]; order.push(k); } byDay[k].push(x); });
+  var tone={Added:'ok',Changed:'info',Deleted:'bad',Sent:''};
+  target().innerHTML='<h1>Activity</h1><p class="muted small">Who added, changed or deleted what in the portal — newest first. PINs are never shown.</p>'+
+    '<div class="row actf"><div style="flex:2"><input id="aq" placeholder="Search a name, record or detail… (Enter)" value="'+esc(f.q)+'" onkeydown="if(event.key===\'Enter\'){S.actF.q=this.value;vActivity();}"></div>'+
+    '<div><select onchange="S.actF.table=this.value;vActivity()">'+opt([{v:'',t:'Everything'}].concat(r.tables.map(function(t){ return {v:t,t:ACT_NAMES[t]||t}; })),f.table)+'</select></div>'+
+    '<div><select onchange="S.actF.who=this.value;vActivity()">'+opt([{v:'',t:'Everyone'}].concat(r.people.map(function(p){ return {v:p.id,t:p.name}; })),f.who)+'</select></div>'+
+    '<div><select onchange="S.actF.days=+this.value;vActivity()">'+opt([{v:7,t:'Last 7 days'},{v:30,t:'Last 30 days'},{v:90,t:'Last 90 days'},{v:365,t:'Last 12 months'}],f.days)+'</select></div></div>'+
+    (!r.rows.length?'<div class="card">'+empty('history','Nothing recorded yet for this filter. Changes made from now on appear here.')+'</div>':
+    order.map(function(k){ var dd=dayDiff(k);
+      return '<div class="card"><h3>'+(dd===0?'Today':dd===-1?'Yesterday':d(k))+'</h3>'+byDay[k].map(function(x){
+        return '<div class="act"><span class="t">'+new Date(x.Timestamp).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+'</span><div style="min-width:0;flex:1">'+
+          '<span class="pill '+(tone[x.Action]||'')+'">'+esc(x.Action)+'</span> <b>'+esc(x.Name||x.LoginID)+'</b> <span class="muted small">· '+esc(ACT_NAMES[x.Table]||x.Table)+(x.RecordID?' '+esc(x.RecordID):'')+'</span>'+
+          '<div class="small">'+esc(x.Details)+'</div></div></div>'; }).join('')+'</div>'; }).join(''))+
+    (r.rows.length>=400?'<p class="small muted">Showing the newest 400 lines — narrow the filter to see older ones.</p>':'');
 }
 
 /* ---------- start ---------- */
