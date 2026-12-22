@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LightOn">
-<script>document.write('<script src="config.js?v=6.7.0&t='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="config.js?v=6.8.0&t='+Date.now()+'"><\/script>');</script>
 <style>
   /* Plus Jakarta Sans (variable, weights 200-800), bundled inside the app — SIL Open Font License 1.1 */
   @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-display:swap;font-weight:200 800;
@@ -471,6 +471,35 @@
   .pf-cls{margin:-2px 0 10px}
   @media (max-width:980px){ .srchbtn{display:none} }
   @media (min-width:981px){ .topbar .tsearch{display:none} }
+  /* v6.8: Programmes */
+  .pill.muted{background:#EEF1F6;color:#7A8AA3}
+  .pg-home{margin-bottom:14px;border-left:4px solid var(--navy-3)}
+  .pg-road{display:grid;grid-template-columns:3fr 5fr 3fr 1.6fr;gap:6px;margin-top:6px}
+  .pg-seg{border-radius:12px;background:#F2F5FB;padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:#475467;min-width:0}
+  .pg-seg b{font-size:13.5px;color:var(--text)} .pg-seg.on{background:var(--navy);color:#C9D4E5} .pg-seg.on b{color:#fff}
+  .pg-seg.past{background:#E7F7EE} .pg-seg.gate{background:#FFF4E0} .pg-seg.gate.on{background:var(--gold);color:#fff} .pg-seg.gate.on b{color:#fff}
+  .pg-area{padding:8px 0;cursor:pointer;border-bottom:1px solid var(--line-2)} .pg-area:last-child{border-bottom:none} .pg-area .bar{margin-top:6px}
+  .pg-line{cursor:pointer} .pg-line:hover{background:#F7F9FC}
+  .pg-over{border-left:4px solid var(--bad)} .pg-passed{border-left:4px solid var(--ok);background:#F1FBF5}
+  .pgfilters{margin:4px 0 10px;align-items:center} .pgfilters select{margin:0}
+  .pg-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+  .pg-col{background:#EEF1F6;border-radius:14px;padding:8px;min-height:80px}
+  .pg-colh{font-weight:700;font-size:13px;padding:4px 6px 8px}
+  .pg-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+  .pg-card:hover{border-color:#C7D2E4} .pg-card.over{border-left:4px solid var(--bad)}
+  .pg-card .pg-t{font-weight:600;font-size:14px;margin:4px 0 2px;line-height:1.35}
+  .pg-card svg{width:12px;height:12px;vertical-align:-1px}
+  .pg-check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line-2);cursor:pointer}
+  .pg-check:last-child{border-bottom:none} .pg-check input{width:20px;height:20px;margin-top:2px;flex:none}
+  .pg-check.done .pg-t{text-decoration:line-through;color:#7A8AA3}
+  .pg-dec.over{border-left:4px solid var(--bad)} .pg-ans{background:#F7F9FC;border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+  .pg-st{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #D7DDE8;border-radius:10px;overflow:hidden}
+  .pg-st button{all:unset;text-align:center;padding:9px 4px;font-size:12.5px;font-weight:600;cursor:pointer;background:#fff;color:#475467;border-right:1px solid #D7DDE8}
+  .pg-st button:last-child{border-right:none} .pg-st button.on{background:var(--navy);color:#fff} .pg-st button:disabled{cursor:default;opacity:.6}
+  .pg-subs .perm{display:flex;gap:10px;align-items:center;margin:2px 0}
+  .pg-rv{padding:8px 0;border-bottom:1px solid var(--line-2)} .pg-rv ul{margin:6px 0 0;padding-left:18px}
+  .pgcoltabs{margin-bottom:8px}
+  @media (max-width:700px){ .pg-road{grid-template-columns:1fr 1fr} .pg-cols{grid-template-columns:1fr} .pg-col{background:none;padding:0} .pgfilters>div{flex:1 1 45%} }
 </style>
 </head>
 <body class="bare">
@@ -836,7 +865,7 @@ var VIEW_PERM={Overview:null,Leads:['leads.view','leads.edit'],Register:['studen
   Fees:['fees.view','fees.collect'],Finance:['finance.view','finance.edit'],Courses:['courses.manage'],Website:['website.edit'],Staff:['staff.manage'],Settings:['settings.manage'],Growth:['growth.activate'],Kits:['kits.manage']};
 var PORTAL_ROLES=['Student','Parent','Sponsor'];
 var ALL_PERMS=['overview.view','leads.view','leads.edit','students.register','students.view','students.edit','sponsors.manage','fees.view','fees.collect','finance.view','finance.edit','courses.manage','courses.teach_all','staff.manage','settings.manage','website.edit','growth.activate','kits.manage'];
-var CLIENT_VERSION='6.7.0';
+var CLIENT_VERSION='6.8.0';
 function myPermList(){
   if(!S.data) return [];
   if(S.data.perms) return S.data.perms;
@@ -870,7 +899,7 @@ function renderStaff(){
   if(views.indexOf(S.view)<0) S.view=views[0];
   chrome();
   $('app').innerHTML=offlineBanner()+'<div id="view"></div>';
-  ({Overview:renderOverview,Leads:vLeads,Register:vRegister,Students:vStudents,Sponsors:vSponsors,Fees:vFees,Finance:vFinance,Courses:vCourses,Website:vWebsite,Staff:vStaff,Settings:vSettings,Growth:vGrowth,Kits:vKits,Activity:vActivity})[S.view]();
+  ({Overview:renderOverview,Leads:vLeads,Register:vRegister,Students:vStudents,Sponsors:vSponsors,Fees:vFees,Finance:vFinance,Courses:vCourses,Website:vWebsite,Staff:vStaff,Settings:vSettings,Growth:vGrowth,Kits:vKits,Activity:vActivity,Programmes:vProgrammes})[S.view]();
 }
 function go(v){ if(S.offline && v!=='Overview' && v!=='Finance'){ toast('Connect to the internet first.'); return; } S.view=v; S.tab=null; S.studentId=null; S.kitCode=null; S.kitFromCourse=null; window.scrollTo(0,0); if(v==='Overview' && !S.offline) boot(); else renderStaff(); }
 function renderOverview(){
@@ -4785,6 +4814,386 @@ function drawActivity(){
           '<div class="small">'+esc(x.Details)+'</div></div></div>'; }).join('')+'</div>'; }).join(''))+
     (r.rows.length>=400?'<p class="small muted">Showing the newest 400 lines — narrow the filter to see older ones.</p>':'');
 }
+
+/* ================================================================== */
+/* v6.8 — Programmes (donor-funded and partner programmes).            */
+/*        Phase 1: Readiness — the 12-week preparation plan.           */
+/* ================================================================== */
+ICO.flag='<path d="M5 21V4"/><path d="M5 4h11l-2.5 4 2.5 4H5"/>';
+ICO.lock='<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>';
+ICO.link='<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>';
+var PG_VIEW=['programmes.view','programmes.update','programmes.manage'];
+NAV_META.Programmes=['flag','Programmes'];
+VIEW_PERM.Programmes=PG_VIEW;
+NAV_GROUPS[3][1].splice(1,0,'Programmes');
+MOBILE_ORDER.splice(MOBILE_ORDER.indexOf('Courses'),0,'Programmes');
+ALL_PERMS.push('programmes.view','programmes.update','programmes.manage');
+ACT_NAMES.Programmes='Programmes'; ACT_NAMES.ProgrammeItems='Programme items'; ACT_NAMES.ProgrammeSubchecks='Programme sub-checks'; ACT_NAMES.ProgrammeOwners='Programme owners';
+READS.apiProgrammes=1; READS.apiProgramme=1;
+var PG_STATUSES=['Not started','In progress','Done','Not needed'];
+
+function pgDone(it){ return it.Status==='Done'||it.Status==='Not needed'; }
+function pgArea(code){ var a=(S.pg&&S.pg.areas||[]).filter(function(x){ return String(x[0])===String(code); })[0]; return a?a[1]:code; }
+function pgAreaTag(code){ return code==='D'?'D':'Area '+code; }
+function pgWeekText(w,weeks){ weeks=weeks||12; if(!w||!w.set) return 'Week 1 not set'; if(w.week===0) return 'Starts '+d(w.start); return w.week>weeks?'Week '+w.week+' (after the '+weeks+'-week plan)':'Week '+w.week+' of '+weeks; }
+function pgSumWeek(p){ return !p.weekSet?'Week 1 not set':p.week===0?'Not started yet':'Week '+p.week; }
+function pgDueText(it){ if(!it.DueWeek) return 'No due week'; return 'Week '+it.DueWeek+(it.DueFrom?' · '+new Date(it.DueFrom).toLocaleDateString(undefined,{day:'numeric',month:'short'})+'–'+new Date(it.DueTo).toLocaleDateString(undefined,{day:'numeric',month:'short'}):''); }
+function pgPill(st){ var m={'Not started':'','In progress':'info','Done':'ok','Not needed':'muted'}; return '<span class="pill '+(m[st]||'')+'">'+esc(st)+'</span>'; }
+function pgOwnerText(it){ return esc(it.OwnerLabel||'No owner')+(it.StaffName&&it.StaffName!==it.OwnerLabel?' · '+esc(it.StaffName):''); }
+function pgBar(p){ return '<div class="bar"><div style="width:'+Math.max(0,Math.min(100,p))+'%"></div></div>'; }
+
+/* ---------- list ---------- */
+function vProgrammes(){
+  S.pgId=null;
+  loading();
+  call('apiProgrammes',S.token).then(function(r){ S.pgs=r; drawProgrammes(); }).catch(failView);
+}
+function drawProgrammes(){
+  var r=S.pgs, live=r.programmes.filter(function(p){ return !p.Archived; }), arch=r.programmes.filter(function(p){ return p.Archived; });
+  var card=function(p){
+    return '<div class="card clickable pg-tile" onclick="openProgramme(\''+esc(p.ProgrammeId)+'\')"><div class="row" style="align-items:flex-start"><div style="flex:3;min-width:0"><h3 style="margin:0">'+esc(p.Name)+'</h3>'+
+      '<div class="small muted">'+esc(p.Sponsor||'')+'</div></div><div style="flex:0">'+pgPhasePill(p.Phase)+'</div></div>'+
+      '<div style="margin-top:12px">'+pgBar(p.pct)+'</div><div class="small" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><b>'+p.done+'/'+p.total+' · '+p.pct+'%</b><span class="muted">'+pgSumWeek(p)+'</span>'+
+      (p.overdue?'<span class="pill bad">'+p.overdue+' overdue</span>':'')+(p.dueThisWeek?'<span class="pill warn">'+p.dueThisWeek+' due this week</span>':'')+'</div></div>';
+  };
+  target().innerHTML='<div class="row" style="align-items:center"><h1 style="flex:2">Programmes</h1>'+(r.canManage?'<div class="actions"><button class="btn sm" onclick="pgNewModal()">＋ New programme</button></div>':'')+'</div>'+
+    '<p class="small muted">'+ic('lock')+' Confidential — only people whose role has a Programmes tick can see this area.</p>'+
+    (live.length?'<div class="grid2">'+live.map(card).join('')+'</div>':'<div class="card">'+empty('flag',r.canManage?'No programmes yet. Tap “New programme” to start the LPRC readiness plan.':'No programmes yet.')+'</div>')+
+    (arch.length?'<h2>Archived</h2><div class="grid2">'+arch.map(card).join('')+'</div>':'');
+}
+function pgPhasePill(ph){ return '<span class="pill '+({Preparing:'warn',Running:'ok',Closed:''}[ph]||'')+'">'+esc(ph||'Preparing')+'</span>'; }
+function pgNewModal(){
+  var hasL=(S.pgs&&S.pgs.programmes||[]).some(function(p){ return /LPRC/i.test(p.Name); });
+  modal('<h3>'+ic('flag')+' New programme</h3>'+
+    '<div class="sheetnav" style="grid-template-columns:1fr">'+(hasL?'':'<button onclick="pgCreate(\'lprc\')">'+ic('check')+'<span>LPRC Digital Training Center — readiness plan (70 items, 12 weeks)</span></button>')+'</div>'+
+    '<h3 style="margin-top:16px">Or a blank programme</h3><label>Name</label><input id="pgn_name"><label>Sponsor / partner</label><input id="pgn_sp">'+
+    '<div class="err" id="pgnerr"></div><div class="row" style="margin-top:10px"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" id="pgnbtn" onclick="pgCreate(\'blank\')">Create</button></div>');
+}
+function pgCreate(t){
+  var o=t==='lprc'?{template:'lprc'}:{template:'blank',name:val('pgn_name'),sponsor:val('pgn_sp')};
+  call('apiProgrammeCreate',S.token,o).then(function(r){ closeModal(); toast('Programme created'); S.pg=r; S.pgId=r.programme.ProgrammeId; S.pgTab='Overview'; drawProgramme(); })
+    .catch(function(e){ if($('pgnerr')) $('pgnerr').textContent=e.message; else toast(e.message); });
+}
+
+/* ---------- one programme ---------- */
+function openProgramme(pid,tab){
+  if(S.offline){ toast('Connect to the internet first.'); return; }
+  if(S.view!=='Programmes'){ S.view='Programmes'; chrome(); if(!$('view')) $('app').innerHTML=offlineBanner()+'<div id="view"></div>'; }
+  if(S.pgId!==pid) S.pgTab=null;
+  S.pgId=pid; if(tab) S.pgTab=tab;
+  target().innerHTML=skel(); window.scrollTo(0,0);
+  call('apiProgramme',S.token,pid).then(function(r){ S.pg=r; drawProgramme();
+    if(S.pgOpenItem){ var it=S.pgOpenItem; S.pgOpenItem=null; pgItemModal(it); } })
+    .catch(function(e){ toast(e.message); S.pgId=null; vProgrammes(); });
+}
+NAV.orig.openProgramme=openProgramme;
+openProgramme=function(){ var a=[].slice.call(arguments); var r=NAV.orig.openProgramme.apply(this,a); navPush('openProgramme',a); return r; };
+
+function drawProgramme(){
+  var P=S.pg, p=P.programme, tabs=['Overview','Board','Checklist','Documents','Decisions'].concat(P.canManage?['Settings']:[]);
+  S.pgTab=S.pgTab&&tabs.indexOf(S.pgTab)>=0?S.pgTab:'Overview';
+  target().innerHTML='<a href="#" class="small" onclick="S.pgId=null;go(\'Programmes\');return false;">← Programmes</a>'+
+    '<div class="row" style="align-items:center"><div style="flex:3;min-width:0"><h1>'+esc(p.Name)+'</h1><p class="small muted">'+esc(p.Sponsor||'')+' · '+ic('lock')+' Confidential</p></div>'+
+    '<div style="flex:0;text-align:right">'+pgPhasePill(p.Phase)+'<div class="small muted" style="margin-top:4px;white-space:nowrap">'+pgWeekText(P.week,P.weeks)+'</div></div></div>'+
+    '<div class="tabs pgtabs">'+tabs.map(function(t){ return '<button class="'+(S.pgTab===t?'on':'')+'" onclick="S.pgTab=\''+t+'\';drawProgramme()">'+t+'</button>'; }).join('')+'</div><div id="pgbody"></div>';
+  ({Overview:pgOverview,Board:pgBoard,Checklist:pgChecklist,Documents:pgDocs,Decisions:pgDecisions,Settings:pgSettings})[S.pgTab]();
+}
+
+/* Overview */
+function pgOverview(){
+  var P=S.pg, it=P.items, s=P.summary, w=P.week;
+  var road=P.phases.map(function(ph){
+    var list=it.filter(function(x){ var n=+x.DueWeek; return n>=ph[1]&&n<=ph[2]; }), dn=list.filter(pgDone).length;
+    var cur=w.set&&w.week>=ph[1]&&w.week<=ph[2], past=w.set&&w.week>ph[2];
+    return '<div class="pg-seg'+(cur?' on':'')+(past?' past':'')+(ph[0]==='Readiness review'?' gate':'')+'"><b>'+esc(ph[0])+'</b><span>'+(ph[1]===ph[2]?'Week '+ph[1]:'Weeks '+ph[1]+'–'+ph[2])+'</span>'+
+      (list.length?'<span>'+dn+'/'+list.length+' done</span>':'')+'</div>';
+  }).join('');
+  var areas=P.areas.map(function(a){
+    var list=it.filter(function(x){ return String(x.Area)===String(a[0]); }), dn=list.filter(pgDone).length, pc=list.length?Math.round(dn/list.length*100):0;
+    var od=list.filter(function(x){ return x.overdue; }).length;
+    return '<div class="pg-area" onclick="S.pgF={area:\''+a[0]+'\'};S.pgTab=\'Checklist\';drawProgramme()"><div class="small" style="display:flex;justify-content:space-between;gap:8px"><span><b>'+esc(a[0]==='D'?'D':a[0])+'</b> '+esc(a[1])+'</span><span>'+dn+'/'+list.length+(od?' · <span style="color:var(--bad)">'+od+' overdue</span>':'')+'</span></div>'+pgBar(pc)+'</div>';
+  }).join('');
+  var line=function(x){ return '<div class="list-item pg-line" onclick="pgItemModal(\''+esc(x.ItemId)+'\')"><div style="min-width:0;flex:1"><b>'+esc(x.Code)+'</b> '+esc(x.Title)+'<div class="small muted">'+pgOwnerText(x)+' · '+pgDueText(x)+'</div></div>'+pgPill(x.Status)+'</div>'; };
+  var overdue=it.filter(function(x){ return x.overdue; }), due=it.filter(function(x){ return x.dueThisWeek; });
+  var rv=P.programme.ReviewPassedOn?'<div class="card pg-passed">'+ic('check')+' <b>Readiness review passed</b> on '+d(P.programme.ReviewPassedOn)+' · signed off by '+esc(P.programme.ReviewBy)+(P.programme.ReviewNotes?'<div class="small" style="margin-top:6px">'+esc(P.programme.ReviewNotes)+'</div>':'')+'</div>':
+    (P.canManage?(w.set&&w.week>=11?'<div class="card"><div class="row" style="align-items:center"><div style="flex:2"><b>Readiness review</b><div class="small muted">Week 12 gate: every item must be Done, or Not needed with a reason.</div></div><div class="actions"><button class="btn" onclick="pgReviewModal()">Run the readiness review</button></div></div></div>'
+      :'<p class="small muted">The readiness review opens in Week 11'+(w.set?'':' (set the Week 1 date in Settings)')+'.</p>'):'');
+  $('pgbody').innerHTML='<div class="grid">'+kpi(s.done+'/'+s.total,'Items done','check','ok')+kpi(s.pct+'%','Overall progress','target','navy')+kpi(w.set?(w.week===0?'—':'Week '+w.week):'Not set',w.set?(w.week===0?'Starts '+d(w.start):'of '+P.weeks):'Week 1 date','calendar','')+
+    kpi(w.set?s.overdue:'—','Overdue','alert',s.overdue?'bad':'')+'</div>'+
+    '<div class="card"><h3>The 12 weeks</h3><div class="pg-road">'+road+'</div>'+(w.set?'':'<p class="small muted" style="margin-top:8px">Week 1 not set — due weeks show without dates and nothing is marked overdue. A programme manager sets the date in Settings.</p>')+'</div>'+
+    rv+
+    (overdue.length?'<div class="card pg-over"><h3 style="color:var(--bad)">'+ic('alert')+' Overdue ('+overdue.length+')</h3>'+overdue.map(line).join('')+'</div>':'')+
+    (due.length?'<div class="card"><h3>'+ic('clock')+' Due this week ('+due.length+')</h3>'+due.map(line).join('')+'</div>':'')+
+    '<div class="card"><h3>Areas</h3>'+areas+'</div>'+
+    '<div class="card"><h3>'+ic('download')+' Export</h3><div class="actions" style="justify-content:flex-start"><button class="btn sm secondary" onclick="pgPdfDownload()">PDF progress report</button><button class="btn sm secondary" onclick="pgXlsxDownload()">Excel (all items)</button></div></div>';
+}
+
+/* Board */
+function pgFilter(list){
+  var f=S.pgF||{}, me=String(S.pg.me||'').toLowerCase();
+  return list.filter(function(x){
+    if(f.area&&String(x.Area)!==f.area) return false;
+    if(f.owner&&x.OwnerLabel!==f.owner) return false;
+    if(f.phase&&x.Phase!==f.phase) return false;
+    if(f.mine&&String(x.Staff||'').toLowerCase()!==me) return false;
+    return true;
+  });
+}
+function pgFilters(){
+  var f=S.pgF||{}, P=S.pg;
+  var labels=[]; P.items.forEach(function(x){ if(x.OwnerLabel&&labels.indexOf(x.OwnerLabel)<0) labels.push(x.OwnerLabel); });
+  var set="S.pgF=S.pgF||{};S.pgF[this.name]=this.value;drawProgramme()";
+  return '<div class="row pgfilters"><div><select name="area" onchange="'+set+'">'+opt([{v:'',t:'All areas'}].concat(P.areas.map(function(a){ return {v:a[0],t:(a[0]==='D'?'D ':a[0]+' ')+a[1]}; })),f.area||'')+'</select></div>'+
+    '<div><select name="owner" onchange="'+set+'">'+opt([{v:'',t:'All owners'}].concat(labels),f.owner||'')+'</select></div>'+
+    '<div><select name="phase" onchange="'+set+'">'+opt([{v:'',t:'All phases'}].concat(P.phases.map(function(p){ return p[0]; })),f.phase||'')+'</select></div>'+
+    '<div style="flex:0"><button class="chip'+(f.mine?' on':'')+'" onclick="S.pgF=S.pgF||{};S.pgF.mine=!S.pgF.mine;drawProgramme()">Mine</button></div></div>';
+}
+function pgCard(x){
+  var sd=x.subs.filter(function(s){ return s.Done; }).length;
+  return '<div class="pg-card'+(x.overdue?' over':'')+'" onclick="pgItemModal(\''+esc(x.ItemId)+'\')"><div class="small muted" style="display:flex;justify-content:space-between;gap:6px"><b>'+esc(x.Code)+'</b><span>'+pgAreaTag(x.Area)+(x.Type!=='Task'?' · '+esc(x.Type):'')+'</span></div>'+
+    '<div class="pg-t">'+esc(x.Title)+'</div><div class="small muted">'+pgOwnerText(x)+'</div>'+
+    '<div class="small" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+(x.overdue?'<span class="pill bad">Overdue · wk '+esc(x.DueWeek)+'</span>':'<span class="muted">Week '+esc(x.DueWeek||'—')+'</span>')+
+    (x.subs.length?'<span class="muted">· '+sd+'/'+x.subs.length+' checks</span>':'')+(x.Status==='Not needed'?pgPill('Not needed'):'')+(x.Link?'<span class="muted">· '+ic('link')+'</span>':'')+'</div></div>';
+}
+function pgBoard(){
+  var list=pgFilter(S.pg.items);
+  var cols=[['Not started',function(x){ return x.Status==='Not started'; }],['In progress',function(x){ return x.Status==='In progress'; }],['Done',pgDone]];
+  var phone=window.innerWidth<=700; S.pgCol=S.pgCol||'Not started';
+  $('pgbody').innerHTML=pgFilters()+
+    (phone?'<div class="tabs pgcoltabs">'+cols.map(function(c){ return '<button class="'+(S.pgCol===c[0]?'on':'')+'" onclick="S.pgCol=\''+c[0]+'\';pgBoard()">'+c[0]+' ('+list.filter(c[1]).length+')</button>'; }).join('')+'</div>':'')+
+    '<div class="pg-cols">'+cols.filter(function(c){ return !phone||c[0]===S.pgCol; }).map(function(c){ var l=list.filter(c[1]);
+      return '<div class="pg-col">'+(phone?'':'<div class="pg-colh">'+c[0]+' <span class="muted">'+l.length+'</span></div>')+(l.length?l.map(pgCard).join(''):'<p class="small muted" style="padding:8px">Nothing here.</p>')+'</div>'; }).join('')+'</div>';
+}
+
+/* Checklist */
+function pgChecklist(){
+  var P=S.pg, list=pgFilter(P.items);
+  $('pgbody').innerHTML=pgFilters()+P.areas.map(function(a){
+    var l=list.filter(function(x){ return String(x.Area)===String(a[0]); }); if(!l.length) return '';
+    var dn=l.filter(pgDone).length;
+    return '<div class="card"><h3>'+esc(a[0]==='D'?'D':a[0])+' · '+esc(a[1])+' <span class="small muted">'+dn+'/'+l.length+'</span></h3>'+l.map(function(x){
+      return '<div class="pg-check'+(pgDone(x)?' done':'')+'"><input type="checkbox"'+(pgDone(x)?' checked':'')+(x.canEdit?'':' disabled')+' onchange="pgTick(\''+esc(x.ItemId)+'\',this)">'+
+        '<div style="min-width:0;flex:1" onclick="pgItemModal(\''+esc(x.ItemId)+'\')"><span class="pg-t"><b>'+esc(x.Code)+'</b> '+esc(x.Title)+'</span>'+
+        '<div class="small muted">'+pgDueText(x)+' · '+pgOwnerText(x)+(x.overdue?' · <span style="color:var(--bad);font-weight:600">overdue</span>':'')+'</div></div>'+
+        (x.Status==='In progress'||x.Status==='Not needed'?pgPill(x.Status):'')+'</div>'; }).join('')+'</div>';
+  }).join('')||'<div class="card muted">Nothing matches the filters.</div>';
+}
+function pgTick(id,box){
+  var x=S.pg.items.filter(function(i){ return i.ItemId===id; })[0];
+  if(x.Type==='Decision'&&box.checked&&!x.Answer){ box.checked=false; pgItemModal(id); toast('Write the answer to close a decision.'); return; }
+  pgSave(id,{Status:box.checked?'Done':'Not started'},function(){ box.checked=!box.checked; });
+}
+function pgSave(id,f,onErr,keepOpen){
+  return call('apiProgrammeItemSave',S.token,id,f).then(function(r){ S.pg=r; if(!keepOpen){ closeModal(); } drawProgramme(); if(keepOpen) pgItemModal(id,true); toast('Saved'); })
+    .catch(function(e){ toast(e.message); if($('pgierr')) $('pgierr').textContent=e.message; if(onErr) onErr(); });
+}
+
+/* Documents */
+function pgDocs(){
+  var l=pgFilter(S.pg.items).filter(function(x){ return x.Type==='Document'; });
+  $('pgbody').innerHTML=pgFilters()+'<div class="card">'+(l.length?'<p class="small muted">Put the finished file in Google Drive (or anywhere online) and paste its link on the item.</p>'+l.map(function(x){
+    return '<div class="list-item"><div style="min-width:0;flex:1;cursor:pointer" onclick="pgItemModal(\''+esc(x.ItemId)+'\')"><b>'+esc(x.Code)+'</b> '+esc(x.Title)+'<div class="small muted">'+pgOwnerText(x)+' · '+pgDueText(x)+(x.overdue?' · <span style="color:var(--bad)">overdue</span>':'')+'</div></div>'+
+      '<div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end">'+pgPill(x.Status)+
+      (x.Link?'<a class="btn sm secondary" href="'+esc(x.Link)+'" target="_blank" rel="noopener">'+ic('link')+' Open</a>':(x.canEdit?'<button class="btn sm secondary" onclick="pgItemModal(\''+esc(x.ItemId)+'\')">Add link</button>':'<span class="small muted">No link yet</span>'))+'</div></div>'; }).join(''):'<p class="muted">No documents match.</p>')+'</div>';
+}
+
+/* Decisions */
+function pgDecisions(){
+  var l=S.pg.items.filter(function(x){ return x.Type==='Decision'; });
+  var open=l.filter(function(x){ return !pgDone(x); }), closed=l.filter(pgDone);
+  var one=function(x){
+    return '<div class="card pg-dec'+(x.overdue?' over':'')+'"><div class="small muted"><b>'+esc(x.Code)+'</b> · '+pgOwnerText(x)+' · '+pgDueText(x)+'</div><h3 style="margin:6px 0">'+esc(x.Title)+'</h3>'+
+      (pgDone(x)?'<div class="pg-ans">'+esc(x.Answer||'(closed without a written answer)')+'</div><div class="small muted" style="margin-top:6px">'+(x.AnsweredBy?'Answered by '+esc(x.AnsweredBy)+' on '+d(x.AnsweredOn):'Closed')+
+          (x.canEdit?' · <button class="linkbtn small" onclick="pgItemModal(\''+esc(x.ItemId)+'\')">Change</button>':'')+'</div>'
+        :(x.canEdit?'<textarea id="ans_'+esc(x.ItemId)+'" rows="3" placeholder="Write the decision…"></textarea><div style="margin-top:8px"><button class="btn sm" onclick="pgAnswer(\''+esc(x.ItemId)+'\',this)">Save answer</button></div>':'<p class="small muted">Waiting for an answer.</p>'))+'</div>';
+  };
+  $('pgbody').innerHTML=(open.length?'<h2>Open ('+open.length+')</h2>'+open.map(one).join(''):'<div class="card">'+empty('check','All decisions are answered.')+'</div>')+
+    (closed.length?'<h2>Answered ('+closed.length+')</h2>'+closed.map(one).join(''):'');
+}
+function pgAnswer(id,btn){
+  var a=val('ans_'+id); if(!a){ toast('Write the answer first.'); return; }
+  busy(btn,true);
+  call('apiProgrammeItemSave',S.token,id,{Answer:a}).then(function(r){ S.pg=r; drawProgramme(); toast('Decision saved'); }).catch(function(e){ toast(e.message); busy(btn,false); });
+}
+
+/* Settings (manage) */
+function pgSettings(){
+  var P=S.pg, p=P.programme;
+  var staff=[{v:'',t:'— not named yet —'}].concat(P.staff.map(function(u){ return {v:u.LoginID,t:u.Name+' ('+u.Role+')'}; }));
+  $('pgbody').innerHTML='<div class="card"><h3>Programme</h3><label>Name</label><input id="pgs_name" value="'+esc(p.Name)+'"><label>Sponsor / partner</label><input id="pgs_sp" value="'+esc(p.Sponsor)+'">'+
+    '<div class="row"><div><label>Week 1 starts on</label><input type="date" id="pgs_w1" value="'+(p.Week1Start?isoDay(p.Week1Start):'')+'"></div>'+
+    '<div><label>Phase</label><select id="pgs_ph">'+opt(['Preparing','Running','Closed'],p.Phase)+'</select></div></div>'+
+    '<p class="small muted">Leave Week 1 empty until the date is agreed. Due weeks then show as real dates and overdue items are flagged.</p>'+
+    '<h3 style="margin-top:16px">Owners</h3><p class="small muted">Link each owner on the plan to a staff member. They can then update their own items (with the “Programmes – update” tick).</p>'+
+    P.owners.map(function(o,i){ return '<div class="row" style="align-items:center"><div class="small" style="flex:1"><b>'+esc(o.label)+'</b></div><div style="flex:2"><select data-label="'+esc(o.label)+'" class="pgown">'+opt(staff,o.staff)+'</select></div></div>'; }).join('')+
+    '<label class="perm" style="margin-top:12px"><input type="checkbox" id="pgs_arch"'+(p.Archived?' checked':'')+'> Archived (hidden from Home)</label>'+
+    '<div class="err" id="pgserr"></div><button class="btn" id="pgsbtn" style="margin-top:10px" onclick="pgSaveSettings()">Save settings</button></div>'+
+    '<div class="card"><h3>Add an item</h3><label>Title</label><input id="pga_t"><div class="row"><div><label>Area</label><select id="pga_a">'+opt(P.areas.map(function(a){ return {v:a[0],t:(a[0]==='D'?'D ':a[0]+' ')+a[1]}; }),'1')+'</select></div>'+
+    '<div><label>Type</label><select id="pga_ty">'+opt(['Task','Document','Decision'],'Task')+'</select></div></div>'+
+    '<div class="row"><div><label>Owner</label><select id="pga_o">'+opt(['' ].concat(P.owners.map(function(o){ return o.label; })),'')+'</select></div><div><label>Due week</label><input type="number" min="1" id="pga_w"></div><div><label>Code (optional)</label><input id="pga_c" placeholder="auto"></div></div>'+
+    '<div class="err" id="pgaerr"></div><button class="btn secondary" style="margin-top:10px" onclick="pgAddItem(this)">Add item</button></div>'+
+    (P.canSeed?'<div class="card"><h3>Readiness plan</h3><p class="small muted">Adds any of the 70 plan items that are missing (by code). Nothing is duplicated or overwritten.</p><button class="btn sm secondary" onclick="pgReseed(this)">Add missing plan items</button></div>':'');
+}
+function pgSaveSettings(){
+  var owners={}; [].forEach.call(document.querySelectorAll('.pgown'),function(s){ owners[s.getAttribute('data-label')]=s.value; });
+  busy($('pgsbtn'),true);
+  call('apiProgrammeSettings',S.token,S.pg.programme.ProgrammeId,{Name:val('pgs_name'),Sponsor:val('pgs_sp'),Week1Start:val('pgs_w1'),Phase:val('pgs_ph'),Archived:$('pgs_arch').checked,owners:owners})
+    .then(function(r){ S.pg=r; drawProgramme(); toast('Settings saved'); refreshFollowUps(); }).catch(function(e){ $('pgserr').textContent=e.message; busy($('pgsbtn'),false); });
+}
+function pgAddItem(btn){
+  busy(btn,true);
+  call('apiProgrammeItemAdd',S.token,S.pg.programme.ProgrammeId,{Title:val('pga_t'),Area:val('pga_a'),Type:val('pga_ty'),OwnerLabel:val('pga_o'),DueWeek:val('pga_w'),Code:val('pga_c')})
+    .then(function(r){ S.pg=r; drawProgramme(); toast('Item added'); }).catch(function(e){ $('pgaerr').textContent=e.message; busy(btn,false); });
+}
+function pgReseed(btn){ busy(btn,true); call('apiProgrammeSeed',S.token,S.pg.programme.ProgrammeId).then(function(r){ S.pg=r; drawProgramme(); toast(r.added?r.added+' item(s) added':'Nothing was missing'); }).catch(function(e){ toast(e.message); busy(btn,false); }); }
+
+/* Item detail */
+function pgItemModal(id,redraw){
+  var P=S.pg, x=P.items.filter(function(i){ return i.ItemId===id; })[0]; if(!x) return;
+  var M=P.canManage, E=x.canEdit;
+  var html='<div id="pgim"><div class="small muted"><b>'+esc(x.Code)+'</b> · '+esc(pgArea(x.Area))+' · '+esc(x.Type)+'</div>'+
+    (M?'<label>Title</label><textarea id="pgi_title" rows="2">'+esc(x.Title)+'</textarea>':'<h3 style="margin:6px 0">'+esc(x.Title)+'</h3>')+
+    '<div class="small" style="margin:6px 0">'+pgOwnerText(x)+' · '+pgDueText(x)+(x.overdue?' · <span class="pill bad">Overdue</span>':'')+'</div>'+
+    '<label>Status</label><div class="pg-st">'+PG_STATUSES.map(function(st){ return '<button class="'+(x.Status===st?'on':'')+'"'+(E?'':' disabled')+' onclick="pgSetStatus(\''+esc(id)+'\',\''+st+'\')">'+st+'</button>'; }).join('')+'</div>'+
+    (x.subs.length||M?'<label>Sub-checks '+(x.subs.length?'('+x.subs.filter(function(s){return s.Done;}).length+'/'+x.subs.length+')':'')+'</label><div class="pg-subs">'+x.subs.map(function(s){
+      return '<label class="perm"><input type="checkbox"'+(s.Done?' checked':'')+(E?'':' disabled')+' onchange="pgSub(\''+esc(id)+'\',{subId:\''+esc(s.SubId)+'\',done:this.checked})"><span style="flex:1">'+esc(s.Text)+'</span>'+
+        (M?'<button class="linkbtn small" style="color:var(--bad)" onclick="event.preventDefault();pgSub(\''+esc(id)+'\',{remove:\''+esc(s.SubId)+'\'})">Remove</button>':'')+'</label>'; }).join('')+
+      (M?'<div class="row" style="margin-top:4px"><div style="flex:3"><input id="pgi_sub" placeholder="Add a sub-check"></div><div style="flex:0"><button class="btn sm secondary" onclick="if(val(\'pgi_sub\'))pgSub(\''+esc(id)+'\',{add:val(\'pgi_sub\')})">Add</button></div></div>':'')+'</div>':'')+
+    (x.Type==='Decision'?'<label>Answer</label><textarea id="pgi_ans" rows="3"'+(E?'':' disabled')+'>'+esc(x.Answer)+'</textarea>'+(x.AnsweredBy?'<div class="small muted">Answered by '+esc(x.AnsweredBy)+' on '+d(x.AnsweredOn)+'</div>':''):'')+
+    '<label>Link (Google Drive or other)</label><div class="copyrow"><input id="pgi_link" placeholder="https://"'+(E?'':' disabled')+' value="'+esc(x.Link)+'">'+(x.Link?'<a class="btn sm secondary" href="'+esc(x.Link)+'" target="_blank" rel="noopener">Open</a>':'')+'</div>'+
+    '<label>Notes'+(x.Status==='Not needed'?' (reason it is not needed)':'')+'</label><textarea id="pgi_notes" rows="3"'+(E?'':' disabled')+'>'+esc(x.Notes)+'</textarea>'+
+    (M?'<div class="row"><div><label>Area</label><select id="pgi_area">'+opt(P.areas.map(function(a){ return {v:a[0],t:(a[0]==='D'?'D ':a[0]+' ')+a[1]}; }),String(x.Area))+'</select></div>'+
+      '<div><label>Type</label><select id="pgi_type">'+opt(['Task','Document','Decision'],x.Type)+'</select></div><div><label>Due week</label><input type="number" min="1" id="pgi_week" value="'+esc(x.DueWeek)+'"></div></div>'+
+      '<div class="row"><div><label>Owner</label><select id="pgi_owner">'+opt([''].concat(P.owners.map(function(o){ return o.label; })),x.OwnerLabel||'')+'</select></div>'+
+      '<div><label>Named person (optional)</label><select id="pgi_staff">'+opt([{v:'',t:'— from the owner —'}].concat(P.staff.map(function(u){ return {v:u.LoginID,t:u.Name}; })),x.OwnerStaffId||'')+'</select></div></div>':'')+
+    (x.UpdatedBy?'<p class="small muted" style="margin-top:8px">Last change: '+esc(x.UpdatedBy)+' · '+dt(x.Updated)+'</p>':'')+
+    (E?'':'<p class="small muted">Only the owner of this item or a programme manager can change it.</p>')+
+    '<div class="err" id="pgierr"></div><div class="row" style="margin-top:10px">'+(M?'<button class="btn danger" onclick="pgDelete(\''+esc(id)+'\')">Remove</button>':'')+
+    '<button class="btn secondary" onclick="closeModal()">Close</button>'+(E?'<button class="btn" id="pgibtn" onclick="pgSaveItem(\''+esc(id)+'\')">Save</button>':'')+'</div></div>';
+  if(redraw&&$('pgim')) $('pgim').outerHTML=html; else modal(html);
+}
+function pgFields(id){
+  var x=S.pg.items.filter(function(i){ return i.ItemId===id; })[0], f={};
+  if($('pgi_notes')&&$('pgi_notes').value!==(x.Notes||'')) f.Notes=$('pgi_notes').value;
+  if($('pgi_link')&&$('pgi_link').value.trim()!==(x.Link||'')) f.Link=$('pgi_link').value.trim();
+  if($('pgi_ans')&&$('pgi_ans').value.trim()!==(x.Answer||'')) f.Answer=$('pgi_ans').value.trim();
+  if($('pgi_title')&&$('pgi_title').value.trim()!==x.Title) f.Title=$('pgi_title').value.trim();
+  if($('pgi_area')&&val('pgi_area')!==String(x.Area)) f.Area=val('pgi_area');
+  if($('pgi_type')&&val('pgi_type')!==x.Type) f.Type=val('pgi_type');
+  if($('pgi_week')&&val('pgi_week')!==String(x.DueWeek==null?'':x.DueWeek)) f.DueWeek=val('pgi_week');
+  if($('pgi_owner')&&val('pgi_owner')!==(x.OwnerLabel||'')) f.OwnerLabel=val('pgi_owner');
+  if($('pgi_staff')&&val('pgi_staff')!==(x.OwnerStaffId||'')) f.OwnerStaffId=val('pgi_staff');
+  return f;
+}
+function pgSaveItem(id){ var f=pgFields(id); if(!Object.keys(f).length){ closeModal(); return; } busy($('pgibtn'),true); pgSave(id,f,function(){ busy($('pgibtn'),false); }); }
+function pgSetStatus(id,st){
+  var f=pgFields(id); f.Status=st;
+  if(st==='Not needed'&&!String(f.Notes!==undefined?f.Notes:(S.pg.items.filter(function(i){return i.ItemId===id;})[0].Notes||'')).trim()){ $('pgierr').textContent='Write the reason in Notes first, then tap “Not needed”.'; $('pgi_notes').focus(); return; }
+  pgSave(id,f,null,true);
+}
+function pgSub(id,op){
+  call('apiProgrammeSub',S.token,id,op).then(function(r){ S.pg=r; drawProgramme(); pgItemModal(id,true); }).catch(function(e){ if($('pgierr')) $('pgierr').textContent=e.message; else toast(e.message); });
+}
+function pgDelete(id){
+  if(!confirmBox('Remove this item and its sub-checks?')) return;
+  call('apiProgrammeItemDelete',S.token,id).then(function(r){ S.pg=r; closeModal(); drawProgramme(); toast('Item removed'); }).catch(function(e){ $('pgierr').textContent=e.message; });
+}
+
+/* Readiness review */
+function pgReviewModal(){
+  var P=S.pg, open=P.items.filter(function(x){ return !pgDone(x); });
+  var noReason=P.items.filter(function(x){ return x.Status==='Not needed'&&!String(x.Notes||'').trim(); });
+  modal('<h3>'+ic('flag')+' Readiness review</h3><p class="small muted">The programme can start (phase Running) only when every item is Done, or Not needed with a reason.</p>'+
+    P.areas.map(function(a){ var l=open.filter(function(x){ return String(x.Area)===String(a[0]); }), all=P.items.filter(function(x){ return String(x.Area)===String(a[0]); });
+      return '<div class="pg-rv"><div style="display:flex;justify-content:space-between"><b>'+esc(a[0])+' · '+esc(a[1])+'</b>'+(l.length?'<span class="pill bad">'+l.length+' open</span>':'<span class="pill ok">Ready</span>')+'</div>'+
+        (l.length?'<ul class="small">'+l.map(function(x){ return '<li><a href="#" onclick="closeModal();pgItemModal(\''+esc(x.ItemId)+'\');return false;">'+esc(x.Code)+'</a> '+esc(x.Title)+' — '+esc(x.Status)+'</li>'; }).join('')+'</ul>':'<div class="small muted">'+all.length+' of '+all.length+' complete</div>')+'</div>'; }).join('')+
+    (noReason.length?'<p class="err small">Write the reason for: '+noReason.map(function(x){ return esc(x.Code); }).join(', ')+'</p>':'')+
+    '<label>Review notes</label><textarea id="pgr_n" placeholder="Who was present, what was checked"></textarea><div class="err" id="pgrerr"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn secondary" onclick="closeModal()">Close</button><button class="btn" id="pgrbtn" '+(open.length||noReason.length?'disabled title="Close every open item first"':'')+' onclick="pgPass()">Mark review as Passed</button></div>');
+}
+function pgPass(){
+  busy($('pgrbtn'),true);
+  call('apiProgrammeReview',S.token,S.pg.programme.ProgrammeId,val('pgr_n')).then(function(r){ S.pg=r; closeModal(); drawProgramme(); toast('Readiness review passed — the programme is now Running'); })
+    .catch(function(e){ $('pgrerr').textContent=e.message; busy($('pgrbtn'),false); });
+}
+
+/* ---------- Home card ---------- */
+var _renderOverview68=renderOverview;
+renderOverview=function(){
+  _renderOverview68.apply(this,arguments);
+  var list=(S.data&&S.data.programmes)||[]; if(!list.length||!can(PG_VIEW)) return;
+  var g=document.querySelector('#view .greet')||document.querySelector('.greet'); if(!g) return;
+  g.insertAdjacentHTML('afterend',list.map(function(p){
+    var nm=p.Phase==='Preparing'?p.Name.replace(/ Digital Training Center$/,'')+' readiness':p.Name;
+    return '<div class="card clickable pg-home" onclick="openProgramme(\''+esc(p.ProgrammeId)+'\')"><div style="display:flex;align-items:center;gap:12px"><div class="kpi" style="padding:0;border:0;box-shadow:none;background:none"><div class="ic navy">'+ic('flag')+'</div></div>'+
+      '<div style="min-width:0;flex:1"><b>'+esc(nm)+': '+p.done+'/'+p.total+'</b> · '+pgSumWeek(p)+(p.overdue?' · <span style="color:var(--bad);font-weight:600">'+p.overdue+' overdue</span>':'')+
+      '<div style="margin-top:6px">'+pgBar(p.pct)+'</div></div></div></div>'; }).join(''));
+};
+
+/* search: open programmes and items */
+var _gsOpen68=gsOpen;
+gsOpen=function(t,id,title){
+  if(t!=='programme') return _gsOpen68(t,id,title);
+  closeModal(); var m=String(title).match(/^([A-Z]+\d+) · /);
+  if(m){ S.pgOpenItem=id+'-'+m[1]; }
+  openProgramme(id);
+};
+
+/* ---------- exports (same writers as My Growth Projects) ---------- */
+function pgFile(ext){ var p=S.pg.programme; return (p.Name+' readiness '+isoDay()).replace(/[^\w \-]/g,'')+'.'+ext; }
+function pgXlsxDownload(){
+  try{
+    var P=S.pg, rows=[['Code','Area','Area name','Title','Type','Owner','Named person','Due week','Due from','Due to','Status','Overdue','Notes','Link','Answer','Answered by','Sub-checks done','Sub-checks','Last change by','Last change']];
+    P.items.forEach(function(x){ rows.push([x.Code,x.Area,pgArea(x.Area),x.Title,x.Type,x.OwnerLabel||'',x.StaffName||'',x.DueWeek===''?'':Number(x.DueWeek),x.DueFrom?isoDay(x.DueFrom):'',x.DueTo?isoDay(x.DueTo):'',
+      x.Status,x.overdue?'Yes':'',x.Notes||'',x.Link||'',x.Answer||'',x.AnsweredBy||'',x.subs.filter(function(s){return s.Done;}).length,x.subs.length,x.UpdatedBy||'',x.Updated?dt(x.Updated):'']); });
+    var subs=[['Code','Item','Sub-check','Done']];
+    P.items.forEach(function(x){ x.subs.forEach(function(s){ subs.push([x.Code,x.Title,s.Text,s.Done?'Yes':'']); }); });
+    var sum=[['Programme',P.programme.Name],['Sponsor',P.programme.Sponsor||''],['Phase',P.programme.Phase],['Week',pgWeekText(P.week,P.weeks)],['Done',P.summary.done+' of '+P.summary.total],['Progress %',P.summary.pct],['Overdue',P.week.set?P.summary.overdue:''],['Exported',dt(new Date())],['',''],['Area','Done','Total']];
+    P.areas.forEach(function(a){ var l=P.items.filter(function(x){ return String(x.Area)===String(a[0]); }); sum.push([a[0]+' '+a[1],l.filter(pgDone).length,l.length]); });
+    gpDownload(gpXlsx([{name:'Summary',rows:sum,widths:[34,30,10]},{name:'Items',rows:rows,widths:[7,6,26,60,11,20,20,9,11,11,12,9,40,40,40,18,9,9,18,18]},{name:'Sub-checks',rows:subs,widths:[7,50,50,7]}]),pgFile('xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }catch(e){ toast('Could not make the Excel file: '+e.message); }
+}
+function pgReportPdf(P){
+  var pdf=new GpPdf(), M=36, W=pdf.W-2*M, navy='#1F3A5F', muted='#64748B', line='#E5E9F2', y=0;
+  var p=P.programme, s=P.summary;
+  var room=function(h){ if(y+h>pdf.H-40){ pdf.page(); y=40; } };
+  var head=function(t){ room(40); y+=10; pdf.text(M,y,t,{size:12,bold:true,color:navy}); y+=8; pdf.line(M,y,M+W,y,{color:line}); y+=14; };
+  pdf.rect(0,0,pdf.W,78,{fill:navy});
+  pdf.text(M,32,p.Name,{size:18,bold:true,color:'#FFFFFF',maxw:W-110});
+  pdf.text(M,52,'Readiness progress report · '+(p.Sponsor||''),{size:10,color:'#C9D4E5',maxw:W-110});
+  pdf.text(pdf.W-M,32,'CONFIDENTIAL',{size:9,bold:true,color:'#FFD58A',align:'right'});
+  pdf.text(pdf.W-M,52,new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}),{size:9,color:'#C9D4E5',align:'right'});
+  y=104;
+  var tiles=[['Items done',s.done+' of '+s.total],['Progress',s.pct+'%'],['Week',pgWeekText(P.week,P.weeks)],['Overdue',P.week.set?String(s.overdue):'—'],['Phase',p.Phase+(p.ReviewPassedOn?' (review passed '+d(p.ReviewPassedOn)+')':'')]];
+  var tw=(W-4*8)/5;
+  tiles.forEach(function(t,i){ var x=M+i*(tw+8); pdf.rect(x,y,tw,46,{fill:'#F7F9FC',stroke:line}); pdf.text(x+8,y+15,t[0],{size:8,color:muted}); pdf.text(x+8,y+34,t[1],{size:t[1].length>14?8:13,bold:true,maxw:tw-14}); });
+  y+=62;
+  pdf.rect(M,y,W,8,{fill:'#E8ECF7'}); pdf.rect(M,y,W*s.pct/100,8,{fill:'#2F49FF'}); y+=22;
+  head('Areas');
+  P.areas.forEach(function(a){ var l=P.items.filter(function(x){ return String(x.Area)===String(a[0]); }), dn=l.filter(pgDone).length, od=l.filter(function(x){ return x.overdue; }).length;
+    room(20); pdf.text(M,y,a[0]+'  '+a[1],{size:10,bold:true,maxw:220}); pdf.rect(M+240,y-8,170,7,{fill:'#E8ECF7'}); if(l.length) pdf.rect(M+240,y-8,170*dn/l.length,7,{fill:dn===l.length?'#12A150':'#2F49FF'});
+    pdf.text(M+W,y,dn+'/'+l.length+(od?'  ·  '+od+' overdue':''),{size:9,color:od?'#C62828':muted,align:'right'}); y+=18; });
+  var od=P.items.filter(function(x){ return x.overdue; });
+  head('Overdue'+(P.week.set?' ('+od.length+')':''));
+  if(!P.week.set){ pdf.text(M,y,'Week 1 is not set yet, so nothing is marked overdue.',{size:9,color:muted}); y+=16; }
+  else if(!od.length){ pdf.text(M,y,'Nothing is overdue.',{size:9,color:muted}); y+=16; }
+  od.forEach(function(x){ room(28); pdf.text(M,y,x.Code,{size:9,bold:true,color:'#C62828'}); pdf.text(M+34,y,x.Title,{size:9,maxw:W-150}); pdf.text(M+W,y,'Week '+x.DueWeek,{size:9,color:muted,align:'right'});
+    y+=12; pdf.text(M+34,y,(x.OwnerLabel||'')+(x.StaffName&&x.StaffName!==x.OwnerLabel?' · '+x.StaffName:'')+' · '+x.Status,{size:8,color:muted,maxw:W-40}); y+=14; });
+  head('Documents');
+  P.items.filter(function(x){ return x.Type==='Document'; }).forEach(function(x){ room(16);
+    pdf.circle(M+4,y-3,3.5,{fill:pgDone(x)?'#12A150':x.Status==='In progress'?'#2563EB':'#CBD5E1'});
+    pdf.text(M+14,y,x.Code,{size:9,bold:true}); pdf.text(M+44,y,x.Title,{size:9,maxw:300}); pdf.text(M+352,y,x.Status,{size:8.5,color:muted});
+    pdf.text(M+W,y,x.Link?x.Link.replace(/^https?:\/\//,''):'—',{size:7.5,color:x.Link?'#1565D8':muted,align:'right',maxw:105}); y+=15; });
+  var dec=P.items.filter(function(x){ return x.Type==='Decision'; });
+  head('Decisions');
+  dec.forEach(function(x){ var lines=x.Answer?pdf.wrap(x.Answer,8.5,W-50):[]; room(16+lines.length*11);
+    pdf.text(M,y,x.Code,{size:9,bold:true}); pdf.text(M+34,y,x.Title,{size:9,maxw:W-110}); pdf.text(M+W,y,pgDone(x)?'Answered':'Open',{size:8.5,color:pgDone(x)?'#0B7A3B':'#B86E00',align:'right'}); y+=12;
+    lines.forEach(function(l){ pdf.text(M+34,y,l,{size:8.5,color:muted}); y+=11; }); y+=3; });
+  var n=pdf.pages.length;
+  pdf.pages.forEach(function(pg,i){ pdf.cur=pg; pdf.text(M,pdf.H-20,p.Name+' · confidential',{size:7.5,color:muted}); pdf.text(pdf.W-M,pdf.H-20,'Page '+(i+1)+' of '+n,{size:7.5,color:muted,align:'right'}); });
+  return pdf.output();
+}
+function pgPdfDownload(){ try{ gpDownload(gpBytes(pgReportPdf(S.pg)),pgFile('pdf'),'application/pdf'); }catch(e){ toast('Could not make the PDF: '+e.message); } }
 
 /* ---------- start ---------- */
 var MODE='<?= mode ?>';
