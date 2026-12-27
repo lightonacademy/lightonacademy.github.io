@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LightOn">
-<script>document.write('<script src="config.js?v=6.11.0&t='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="config.js?v=6.12.0&t='+Date.now()+'"><\/script>');</script>
 <style>
   /* Plus Jakarta Sans (variable, weights 200-800), bundled inside the app — SIL Open Font License 1.1 */
   @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-display:swap;font-weight:200 800;
@@ -881,7 +881,7 @@ var VIEW_PERM={Overview:null,Leads:['leads.view','leads.edit'],Register:['studen
   Fees:['fees.view','fees.collect'],Finance:['finance.view','finance.edit'],Courses:['courses.manage'],Website:['website.edit'],Staff:['staff.manage'],Settings:['settings.manage'],Growth:['growth.activate'],Kits:['kits.manage']};
 var PORTAL_ROLES=['Student','Parent','Sponsor'];
 var ALL_PERMS=['overview.view','leads.view','leads.edit','students.register','students.view','students.edit','sponsors.manage','fees.view','fees.collect','finance.view','finance.edit','courses.manage','courses.teach_all','staff.manage','settings.manage','website.edit','growth.activate','kits.manage'];
-var CLIENT_VERSION='6.11.0', NEEDS_SERVER='6.10.0';   // 6.11 changed the screens only
+var CLIENT_VERSION='6.12.0', NEEDS_SERVER='6.12.0';
 function myPermList(){
   if(!S.data) return [];
   if(S.data.perms) return S.data.perms;
@@ -1626,6 +1626,7 @@ function vSettings(){
         :'<p class="muted small">Open the portal from its web-app link once and the links will appear here.</p>')+'</div>'+
       '<div class="card"><h3>Academy settings</h3>'+r.settings.map(function(s){
         var yn=['SEND_EMAILS','NOTIFY_NEW_LEAD','NOTIFY_STAFF_LEAD','CONFIRM_STUDENT'].indexOf(s.key)>=0;
+        if(/^LEAD_TEXT_/.test(s.key)) return leadTextBox(s);
         if(s.key==='LEAD_CONFIRM_TEXT'||s.key==='FEE_REMINDER_TEXT') return '<label>'+esc(SETTING_LABELS[s.key])+'</label><textarea rows="4" data-k="'+s.key+'">'+esc(s.value)+'</textarea>';
         if(s.key==='CURRENCY') return '<label>'+esc(SETTING_LABELS[s.key])+'</label><select data-k="CURRENCY">'+opt(CI().list,s.value||CI().report)+'</select>';
         return '<label>'+esc(SETTING_LABELS[s.key]||s.key)+'</label>'+(yn?'<select data-k="'+s.key+'">'+opt(['Yes','No'],s.value||'Yes')+'</select>':'<input data-k="'+s.key+'" value="'+esc(s.value)+'"'+(s.key==='EXCHANGE_RATE'?' type="number" step="0.01"':'')+'>');
@@ -1644,7 +1645,7 @@ function useAppUrl(){ call('apiSaveSettings',S.token,{PORTAL_URL:appUrl()}).then
 function saveSettings(){
   var o={}; [].forEach.call(document.querySelectorAll('[data-k]'),function(el){ o[el.getAttribute('data-k')]=el.value; });
   busy($('setbtn'),true);
-  call('apiSaveSettings',S.token,o).then(function(){ toast('Settings saved'); S.data.currency=o.CURRENCY||S.data.currency;
+  call('apiSaveSettings',S.token,o).then(function(){ toast('Settings saved'); keepLeadTexts(o); S.data.currency=o.CURRENCY||S.data.currency;
     if(S.data.cur){ S.data.cur.hard=o.HARD_CURRENCY||S.data.cur.hard; S.data.cur.local=o.LOCAL_CURRENCY||S.data.cur.local; S.data.cur.rate=Number(o.EXCHANGE_RATE)||S.data.cur.rate; S.data.cur.report=o.CURRENCY||S.data.cur.report; S.data.cur.list=[S.data.cur.hard,S.data.cur.local]; } S.data.academy=o.ACADEMY_NAME||S.data.academy;
     S.data.academyPhone=o.ACADEMY_PHONE; S.data.academyAddress=o.ACADEMY_ADDRESS; vSettings(); })
     .catch(function(e){ $('seterr').textContent=e.message; busy($('setbtn'),false); });
@@ -5308,7 +5309,7 @@ function familyLeads(id){ return (S.leads||[]).filter(function(l){ return l.Fami
 function familyCard(g){
   var p=g.kids[0], all=familyLeads(g.fam), hidden=all.length-g.kids.length, conf=can('leads.edit')&&p.GuardianPhone&&openKids(g.fam).length;
   return '<div class="card lead fam"><div class="famhead"><div style="min-width:0;flex:1"><div class="small muted">'+esc(p.Relationship||'Parent')+' · '+plural(all.length,'child').replace(/childs$/,'children')+'</div><b style="font-size:16px">'+esc(p.GuardianName)+'</b>'+
-    '<div class="small">'+esc(p.GuardianPhone)+contactLinks(p.GuardianPhone,'Hello '+String(p.GuardianName||'').split(' ')[0]+', this is '+((S.data&&S.data.academy)||'LightOn Academy')+'. ')+(p.GuardianEmail?' · '+esc(p.GuardianEmail):'')+'</div></div>'+
+    '<div class="small">'+esc(p.GuardianPhone)+contactLinks(p.GuardianPhone,familyGreeting(all))+(p.GuardianEmail?' · '+esc(p.GuardianEmail):'')+'</div></div>'+
     (can('leads.edit')?'<div style="display:flex;gap:6px;flex-wrap:wrap">'+(conf?'<button class="btn sm secondary" onclick="confirmFamily(\''+esc(g.fam)+'\')">'+(openKids(g.fam).every(function(l){ return l.ConfirmedAt; })?'Send again':'Send confirmation')+'</button>':'')+
       '<button class="btn sm secondary" onclick="familyModal(\'\',\''+esc(g.fam)+'\')">Edit family</button></div>':'')+'</div>'+
     g.kids.map(function(l){ return leadCard(l,true); }).join('')+
@@ -6125,6 +6126,52 @@ accountSheet=function(){
 };
 window.addEventListener('popstate',function(){ var b=$('wask'); if(b&&Date.now()-WA_T>800) b.remove(); });   // the phone's back button (not the menu closing behind it)
 document.addEventListener('keydown',function(e){ var b=$('wask'); if(b&&e.key==='Escape'){ e.stopPropagation(); b.remove(); } },true);
+
+/* ------------------------------------------------------------------ */
+/* v6.12 — a WhatsApp/SMS message for each lead stage                   */
+/* The words come from Settings; these are used until they are loaded.  */
+/* ------------------------------------------------------------------ */
+var LEAD_TEXTS={
+  New:"Hello {name}, this is {academy}. Thank you for your interest in {course}. May I tell you more about the course?",
+  Contacted:"Hello {name}, this is {academy}. I am following up on our last contact about {course}. Do you have any questions?",
+  Interested:"Hello {name}, this is {academy}. We are glad you are interested in {course}. Would you like us to help you register?",
+  Applied:"Hello {name}, this is {academy}. We have your application for {course}. May we help you complete your enrollment?",
+  Enrolled:"Hello {name}, this is {academy}. Welcome to {course}! Please message us here if you need any help.",
+  Lost:"Hello {name}, this is {academy}. You once asked us about {course}. If you are still interested, we would be happy to help you."
+};
+LEAD_STATUSES.forEach(function(s){ SETTING_LABELS['LEAD_TEXT_'+s.toUpperCase()]=s; });
+function firstWord(n){ return String(n||'').trim().split(/\s+/)[0]||''; }
+function leadText(stage,name,course){
+  if(LEAD_STATUSES.indexOf(stage)<0) stage='New';
+  var v={name:firstWord(name)||'there',course:course,academy:(S.data&&S.data.academy)||'LightOn Academy',phone:(S.data&&S.data.academyPhone)||'the office'};
+  if(!course) v.course=stage==='Enrolled'?v.academy:'our courses';
+  return String(((S.data&&S.data.leadTexts)||{})[stage]||LEAD_TEXTS[stage]).replace(/\{(name|course|academy|phone)\}/g,function(m,k){ return v[k]; });
+}
+/* A parent's message names the child: "Scratch for Tom" */
+function courseFor(l,stage){
+  var kid=l.GuardianName?firstWord(l.FullName):'', c=l.CourseInterest||'';
+  if(!kid) return c;
+  if(!c) c=stage==='Enrolled'?((S.data&&S.data.academy)||'LightOn Academy'):'our courses';
+  return stage==='Enrolled'?c+' (for '+kid+')':c+' for '+kid;
+}
+leadGreeting=function(l){ var s=l.Status||'New'; return leadText(s,l.GuardianName||l.FullName,courseFor(l,s)); };
+/* The parent's own button: children at the same stage share one message; otherwise a plain hello */
+function familyGreeting(kids){
+  var p=kids[0], s=p.Status||'New';
+  if(!kids.every(function(k){ return (k.Status||'New')===s; })) return 'Hello '+(firstWord(p.GuardianName)||'there')+', this is '+((S.data&&S.data.academy)||'LightOn Academy')+'. ';
+  var c=kids.map(function(k){ return courseFor(k,s); });
+  return leadText(s,p.GuardianName,c.length>1?c.slice(0,-1).join(', ')+' and '+c[c.length-1]:c[0]);
+}
+function leadTextBox(s){
+  var first=s.key==='LEAD_TEXT_NEW'?'<h3 style="margin-top:22px">Messages to leads, by stage</h3><p class="small muted">WhatsApp and SMS buttons on a lead start with the message for that lead\'s stage. {name} {course} {academy} {phone} are filled in for each person. For a parent, {course} also names the child. Clear a box and save to go back to the standard message.</p>':'';
+  return first+'<label>'+esc(SETTING_LABELS[s.key])+'</label><textarea rows="3" data-k="'+s.key+'">'+esc(s.value)+'</textarea>';
+}
+/* After saving Settings, use the new words at once */
+function keepLeadTexts(o){
+  if(o.LEAD_TEXT_NEW===undefined) return;
+  S.data.leadTexts={}; LEAD_STATUSES.forEach(function(s){ S.data.leadTexts[s]=String(o['LEAD_TEXT_'+s.toUpperCase()]||'').trim(); });
+  store('lo_cache',S.data);
+}
 
 /* ---------- start ---------- */
 var MODE='<?= mode ?>';
