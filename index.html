@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LightOn">
-<script>document.write('<script src="config.js?v=6.10.0&t='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="config.js?v=6.11.0&t='+Date.now()+'"><\/script>');</script>
 <style>
   /* Plus Jakarta Sans (variable, weights 200-800), bundled inside the app — SIL Open Font License 1.1 */
   @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-display:swap;font-weight:200 800;
@@ -209,6 +209,7 @@
   .course-opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:8px 0;font-weight:400;cursor:pointer;color:var(--text);font-size:14.5px;transition:border-color .15s,background .15s}
   .course-opt:hover{border-color:#C7D2E4} .course-opt:has(input:checked){border-color:var(--navy-3);background:#F5F8FF}
   .course-opt input{margin-top:4px}
+  .wask{position:fixed;inset:0;z-index:120;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;padding:16px} .wask .modal{max-width:420px}
   #netbar button{display:block;width:100%;border:0;font:inherit;font-size:13.5px;padding:9px 16px;text-align:center;cursor:pointer;background:var(--gold-soft);color:var(--navy)}
   #netbar.off button{background:var(--warn-soft);color:#7A4A00} #netbar.bad button{background:var(--bad-soft);color:#A3262B} #netbar.ok button{background:var(--ok-soft);color:#0B6B35}
   body.bare #netbar{display:none}
@@ -695,8 +696,8 @@ function setupPwa(){
       reg.addEventListener('updatefound',function(){ var w=reg.installing; if(!w) return;
         w.addEventListener('statechange',function(){ if(w.state==='installed'&&navigator.serviceWorker.controller) updateBar(w); }); });
     }).catch(function(){});
-    var reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',function(){ if(reloaded) return; reloaded=true; location.reload(); });
+    var reloaded=false, first=!navigator.serviceWorker.controller;   // the very first visit is not an update: no reload
+    navigator.serviceWorker.addEventListener('controllerchange',function(){ if(first){ first=false; return; } if(reloaded) return; reloaded=true; location.reload(); });
   }
 }
 function updateBar(worker){
@@ -880,7 +881,7 @@ var VIEW_PERM={Overview:null,Leads:['leads.view','leads.edit'],Register:['studen
   Fees:['fees.view','fees.collect'],Finance:['finance.view','finance.edit'],Courses:['courses.manage'],Website:['website.edit'],Staff:['staff.manage'],Settings:['settings.manage'],Growth:['growth.activate'],Kits:['kits.manage']};
 var PORTAL_ROLES=['Student','Parent','Sponsor'];
 var ALL_PERMS=['overview.view','leads.view','leads.edit','students.register','students.view','students.edit','sponsors.manage','fees.view','fees.collect','finance.view','finance.edit','courses.manage','courses.teach_all','staff.manage','settings.manage','website.edit','growth.activate','kits.manage'];
-var CLIENT_VERSION='6.10.0';
+var CLIENT_VERSION='6.11.0', NEEDS_SERVER='6.10.0';   // 6.11 changed the screens only
 function myPermList(){
   if(!S.data) return [];
   if(S.data.perms) return S.data.perms;
@@ -891,7 +892,7 @@ function myPermList(){
 }
 function can(p){ var m=myPermList(); return [].concat(p).some(function(x){ return m.indexOf(x)>=0; }); }
 function versionBanner(){
-  if(!S.data||!isStaff()||!S.srvV||S.srvV===CLIENT_VERSION) return '';
+  if(!S.data||!isStaff()||!S.srvV||(verNum(S.srvV)>=verNum(NEEDS_SERVER)&&verNum(S.srvV)<=verNum(CLIENT_VERSION))) return '';
   var sv=S.srvV, screensOld=verNum(sv)>verNum(CLIENT_VERSION);
   var how = screensOld
     ? (IS_PWA ? 'Upload the new <b>index.html</b> and <b>sw.js</b> to your GitHub repository (keep config.js), wait 1–2 minutes, then reload this page.'
@@ -6075,6 +6076,55 @@ doLogin=function(){
     try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}   // ask the phone not to clear waiting entries
   }).catch(function(e){ $('lerr').textContent=isNet(e)?'No connection. Connect to the internet to sign in.':e.message; $('lbtn').disabled=false; $('lbtn').classList.remove('is-busy'); });
 };
+
+/* ================================================================== */
+/* v6.11 — choose WhatsApp or WhatsApp Business (Android)               */
+/* ================================================================== */
+var WA_APPS={p:['WhatsApp','com.whatsapp'],b:['WhatsApp Business','com.whatsapp.w4b']}, WA_ONCE='', WA_T=0;
+function waCan(){ return IS_PWA&&/Android/i.test(navigator.userAgent)&&!!S.token&&isStaff(); }   // other devices cannot be told which app to open
+function waPick(){ var v=load('lo_wa'); return WA_APPS[v]?v:''; }
+function waHref(url,app){
+  var u=new URL(url), n=u.pathname.replace(/\D/g,''), x=u.searchParams.get('text'), q=[];
+  if(n) q.push('phone='+n); if(x) q.push('text='+encodeURIComponent(x));
+  return 'intent://send/?'+q.join('&')+'#Intent;scheme=whatsapp;package='+WA_APPS[app][1]+';S.browser_fallback_url='+encodeURIComponent(url)+';end';
+}
+function waOpen(url,app){ location.href=waHref(url,app); }
+/* A small sheet over whatever is open, so a message being written stays there */
+function waAsk(done,settings){
+  var old=$('wask'); if(old) old.remove();
+  var cur=load('lo_wa'), b=document.createElement('div'); b.id='wask'; b.className='wask';
+  b.innerHTML='<div class="modal" role="dialog" aria-label="Which WhatsApp?"><h3>Which WhatsApp?</h3><p class="small muted">'+(settings?'Used for every WhatsApp button on this phone.':'You can change this later: tap your initial at the top of the app.')+'</p>'+
+    ['p','b'].map(function(k){ return '<button type="button" class="btn '+(settings&&cur===k?'':'secondary')+'" style="width:100%;margin-top:10px" data-w="'+k+'">'+WA_APPS[k][0]+(settings&&cur===k?' ✓':'')+'</button>'; }).join('')+
+    (settings?'<button type="button" class="btn '+(cur==='ask'?'':'secondary')+'" style="width:100%;margin-top:10px" data-w="ask">Ask me every time'+(cur==='ask'?' ✓':'')+'</button>'
+      :'<label class="perm" style="margin-top:14px"><input type="checkbox" id="wkeep"'+(cur==='ask'?'':' checked')+'> Always use this one on this phone</label>')+
+    '<button type="button" class="btn secondary" style="width:100%;margin-top:14px" data-w="">Cancel</button></div>';
+  b.addEventListener('click',function(e){
+    var t=e.target.closest('[data-w]'); if(!t&&e.target!==b) return;
+    var k=t?t.getAttribute('data-w'):'', keep=$('wkeep')?$('wkeep').checked:!!settings; b.remove();
+    if(!k) return;
+    store('lo_wa',settings?k:keep?k:'ask'); done(k);
+  });
+  document.body.appendChild(b); WA_T=Date.now(); var f=b.querySelector('button'); if(f) f.focus();
+}
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]'); if(!a||!waCan()) return;
+  e.preventDefault(); var url=a.href, k=WA_ONCE||waPick(); WA_ONCE='';
+  if(k) waOpen(url,k); else waAsk(function(x){ waOpen(url,x); });
+},true);
+/* In a message queue, ask first: a cancelled choice is not counted as sent */
+var _mqSend12=mqSend;
+mqSend=function(j,ch){
+  if(ch!=='whatsapp'||!waCan()||waPick()) return _mqSend12(j,ch);
+  waAsk(function(k){ WA_ONCE=k; _mqSend12(j,ch); WA_ONCE=''; });
+};
+var _acct12=accountSheet;
+accountSheet=function(){
+  _acct12(); if(!waCan()) return;
+  var v=load('lo_wa'), l=$('verline'), n=WA_APPS[v]?WA_APPS[v][0]:'Ask me every time';
+  if(l) l.insertAdjacentHTML('beforebegin','<button class="btn secondary" id="waset" style="width:100%;margin-top:14px" onclick="closeModal();waAsk(function(){ toast(\'Saved on this phone\'); },true)">'+ic('msg')+' WhatsApp buttons open: '+n+'</button>');
+};
+window.addEventListener('popstate',function(){ var b=$('wask'); if(b&&Date.now()-WA_T>800) b.remove(); });   // the phone's back button (not the menu closing behind it)
+document.addEventListener('keydown',function(e){ var b=$('wask'); if(b&&e.key==='Escape'){ e.stopPropagation(); b.remove(); } },true);
 
 /* ---------- start ---------- */
 var MODE='<?= mode ?>';
