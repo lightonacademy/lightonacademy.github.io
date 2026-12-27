@@ -1,42 +1,27 @@
 /* LightOn Academy — service worker
- * - The app shell (screens, icons) is cached so the app opens instantly and works offline.
- * - Pages are fetched fresh when online (network first), falling back to the cached copy offline.
- * - Requests to the server (Apps Script) are never cached here; the app keeps its own "last saved" copy.
+ * - The app opens straight from the phone, online or offline, and gets the newest copy in the background.
+ * - Entries saved offline are sent from here when the network returns, even if the app is closed (Android).
+ * - Lists from the server are never cached here; the app keeps its own copy.
  * Bump VERSION whenever you upload new files so phones pick up the update.
  */
-var VERSION = 'lighton-v6.9.0';
-var SHELL = ['./', 'index.html', 'manifest.webmanifest',
+var VERSION = 'lighton-v6.10.0';
+var SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL); }));
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }));
 });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== VERSION && k !== 'lo-share'; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
 self.addEventListener('message', function (e) { if (e.data === 'skipWaiting') self.skipWaiting(); });
 
-function networkFirst(req, fallbackUrl) {
-  return fetch(req).then(function (res) {
-    if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(fallbackUrl || req, copy); }); }
-    return res;
-  }).catch(function () {
-    return caches.match(fallbackUrl || req, { ignoreSearch: true }).then(function (r) { return r || caches.match('index.html'); });
-  });
-}
-
-function staleWhileRevalidate(req) {
-  return caches.open(VERSION).then(function (c) {
-    return c.match(req).then(function (hit) {
-      var net = fetch(req).then(function (res) { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(function () { return hit; });
-      return hit || net;
-    });
-  });
-}
+function keep(name, res) { if (res && res.ok) { var copy = res.clone(); return caches.open(VERSION).then(function (c) { return c.put(name, copy); }).then(function () { return res; }); } return res; }
+function saved(name) { return caches.open(VERSION).then(function (c) { return c.match(name, { ignoreSearch: true }); }); }
 
 /* Sharing from WhatsApp (or Contacts) into the installed app: a contact card, an exported chat or text.
    The shared item is kept for a moment, then the app opens Leads with it filled in. */
@@ -60,18 +45,58 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;                                  // server calls (POST) go straight to the network
   var url = new URL(req.url);
-  if (url.hostname.indexOf('google.com') >= 0 || url.hostname.indexOf('googleusercontent.com') >= 0) return;
-  if (req.mode === 'navigate') { e.respondWith(networkFirst(req, 'index.html')); return; }
-  if (url.origin === location.origin) {
-    if (/config\.js$/.test(url.pathname)) {   // always the latest config (never an old saved copy)
-      e.respondWith(fetch(new Request(req.url, { cache: 'no-store' })).then(function (res) {
-        if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put('config.js', copy); }); }
-        return res;
-      }).catch(function () { return caches.match('config.js', { ignoreSearch: true }); }));
-      return;
-    }
-    e.respondWith(caches.match(req).then(function (r) { return r || networkFirst(req); }));
+  if (url.origin !== location.origin) return;
+  if (req.mode === 'navigate') {                                     // the saved app at once; the newest copy for next time
+    var fresh = /[?&]fresh=/.test(url.search);
+    var net = fetch('index.html', { cache: 'no-cache' }).then(function (res) { return keep('index.html', res); });
+    e.respondWith(fresh ? net.catch(function () { return saved('index.html'); }) : saved('index.html').then(function (hit) { return hit || net; }));
+    e.waitUntil(net.catch(function () {}));
     return;
   }
-
+  if (/config\.js$/.test(url.pathname)) {                            // the latest settings, but never wait long for them
+    var got = fetch(new Request(req.url, { cache: 'no-store' })).then(function (res) { return keep('config.js', res); });
+    e.respondWith(new Promise(function (done, fail) {
+      var t = setTimeout(function () { saved('config.js').then(function (r) { if (r) done(r); }); }, 1500);
+      got.then(function (r) { clearTimeout(t); if (r.ok) return done(r); return saved('config.js').then(function (s) { done(s || r); }); })
+        .catch(function (err) { clearTimeout(t); saved('config.js').then(function (s) { if (s) done(s); else fail(err); }); });
+    }));
+    return;
+  }
+  e.respondWith(caches.match(req).then(function (r) { return r || fetch(req).then(function (res) { return keep(req, res); }); }));
 });
+
+/* ---------- background sending ---------- */
+function db() {
+  return new Promise(function (res, rej) {
+    var r = indexedDB.open('lighton', 1);
+    r.onupgradeneeded = function () { ['q', 'done', 'kv'].forEach(function (n) { r.result.createObjectStore(n, { keyPath: n === 'kv' ? 'k' : 'rid' }); }); };
+    r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+  });
+}
+function run(d, store, mode, job) {
+  return new Promise(function (res, rej) { var t = d.transaction(store, mode), q = job(t.objectStore(store)); t.oncomplete = function () { res(q && q.result); }; t.onerror = t.onabort = function () { rej(t.error); }; });
+}
+function sendWaiting() {
+  return db().then(function (d) {
+    return run(d, 'kv', 'readonly', function (s) { return s.get('me'); }).then(function (me) {
+      if (!me || !me.api) return;
+      return run(d, 'q', 'readonly', function (s) { return s.getAll(); }).then(function (list) {
+        list = list.filter(function (x) { return x.who === me.who; }).sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+        var step = function () {
+          var x = list.shift(); if (!x) return;
+          var args = x.args.map(function (a) { return a === '~' ? me.token : a; });
+          return fetch(me.api, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'apiSend', args: [x.rid, x.fn, args] }) })
+            .then(function (r) { if (!r.ok) throw new Error('retry'); return r.json(); }).then(function (j) {
+              var err = j && !j.ok ? String(j.error || '') : '';
+              if (/STILL_SAVING|lock timeout|holding the lock|too many times|simultaneous/i.test(err)) throw new Error('retry');
+              if (/SESSION_EXPIRED|Unknown request/.test(err)) { list = []; return; }      // wait for the person to log in / the server update
+              return run(d, 'done', 'readwrite', function (s) { return s.put({ rid: x.rid, ok: !err, r: j.result, err: err.replace(/^Exception:\s*/, '') }); })
+                .then(function () { return run(d, 'q', 'readwrite', function (s) { return s.delete(x.rid); }); }).then(step);
+            });
+        };
+        return step();
+      });
+    });
+  }).then(function () { return self.clients.matchAll(); }).then(function (cs) { cs.forEach(function (c) { c.postMessage('lo-done'); }); });
+}
+self.addEventListener('sync', function (e) { if (e.tag === 'lo-send') e.waitUntil(sendWaiting()); });

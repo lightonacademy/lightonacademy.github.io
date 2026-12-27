@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="LightOn">
-<script>document.write('<script src="config.js?v=6.9.0&t='+Date.now()+'"><\/script>');</script>
+<script>document.write('<script src="config.js?v=6.10.0&t='+Date.now()+'"><\/script>');</script>
 <style>
   /* Plus Jakarta Sans (variable, weights 200-800), bundled inside the app — SIL Open Font License 1.1 */
   @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-display:swap;font-weight:200 800;
@@ -156,7 +156,13 @@
   /* ================= Skeleton & spinner ================= */
   .spinner{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--navy-3);border-radius:50%;animation:spin .8s linear infinite;margin:48px auto}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .sk{background:linear-gradient(90deg,#ECEFF5 0%,#F6F8FB 50%,#ECEFF5 100%);background-size:200% 100%;animation:shimmer 1.2s linear infinite;border-radius:10px}
+  .sk{display:block;background:linear-gradient(100deg,#D9E0EE 20%,#EEF2FA 45%,#D9E0EE 70%);background-size:220% 100%;animation:shimmer 1.3s linear infinite;border-radius:8px;height:14px}
+  .sk.thin{height:10px;margin-top:9px} .sk.dot{width:40px;height:40px;border-radius:12px;flex:none}
+  .ldc{animation:fade .2s} .ldl{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line-2)} .ldl:last-child{border:0} .ldl span{flex:1}
+  .ldm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:4px 0 16px} .ldspin{width:18px;height:18px;border:2.5px solid #C9D2E6;border-top-color:var(--navy-3);border-radius:50%;animation:spin .8s linear infinite;flex:none}
+  .splash{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 70% 12%,#1D2C8F 0,#070C33 55%)} .splash img{max-width:210px;height:auto;animation:lopulse 1.6s ease-in-out infinite} .splash .ldm{justify-content:center;color:#C9D4F5;margin-top:22px}
+  @keyframes lopulse{50%{opacity:.55;transform:scale(.96)}}
+  @media (prefers-reduced-motion:reduce){.sk,.splash img{animation:none}}
   @keyframes shimmer{to{background-position:-200% 0}}
 
   /* ================= Login ================= */
@@ -203,6 +209,9 @@
   .course-opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;margin:8px 0;font-weight:400;cursor:pointer;color:var(--text);font-size:14.5px;transition:border-color .15s,background .15s}
   .course-opt:hover{border-color:#C7D2E4} .course-opt:has(input:checked){border-color:var(--navy-3);background:#F5F8FF}
   .course-opt input{margin-top:4px}
+  #netbar button{display:block;width:100%;border:0;font:inherit;font-size:13.5px;padding:9px 16px;text-align:center;cursor:pointer;background:var(--gold-soft);color:var(--navy)}
+  #netbar.off button{background:var(--warn-soft);color:#7A4A00} #netbar.bad button{background:var(--bad-soft);color:#A3262B} #netbar.ok button{background:var(--ok-soft);color:#0B6B35}
+  body.bare #netbar{display:none}
   .kid{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 16px;margin:14px 0} .kidh{display:flex;justify-content:space-between;align-items:center;color:var(--navy)}
   .tabs.who{display:flex;margin:0 0 18px} .tabs.who button{flex:1;min-height:42px}
   .famhead{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start;padding-bottom:12px} .famkid{border-top:1px solid var(--line);padding:14px 0} .famkid:last-child{padding-bottom:0}
@@ -509,7 +518,7 @@
 <aside class="side" id="side"></aside>
 <div class="mainwrap">
   <header class="topbar" id="topbar"></header>
-  <main id="app"><div class="spinner"></div></main>
+  <main id="app"><div class="splash" role="status"><div><img src="icons/icon-192.png" width="84" height="84" alt="LightOn Academy"><p class="ldm"><span>Opening…</span></p></div></div></main>
 </div>
 <nav class="bottomnav" id="bottomnav"></nav>
 
@@ -528,6 +537,7 @@ function pct(v){ return v===null||v===undefined||v===''? '—' : Math.round(v)+'
 function toast(msg){ var t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(function(){t.remove();},2800); }
 /* Two ways to reach the server: inside Apps Script (google.script.run) or as the installed app (JSON over HTTPS). */
 var IS_PWA = !(window.google && google.script && google.script.run) && (typeof window.LIGHTON_API!=='undefined' || location.hostname.indexOf('script.google')<0);
+var INFLIGHT=[];
 function call(fn){
   var args=[].slice.call(arguments,1);
   var fail=function(rej,m){
@@ -542,10 +552,13 @@ function call(fn){
     }
     var api=apiUrl();
     if(!api){ showNotConnected(); return; }   // screen replaced; leave the request pending
-    fetch(api,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
+    var ctl=window.AbortController?new AbortController():null, safe=READS[fn]||fn==='apiSend'||fn==='apiBootstrap'||fn==='apiPing';
+    var lim=setTimeout(function(){ if(ctl) ctl.abort(); },fn==='apiPing'?12000:safe?60000:150000), end=function(){ clearTimeout(lim); var i=INFLIGHT.indexOf(ctl); if(i>=0) INFLIGHT.splice(i,1); };
+    if(ctl&&safe) INFLIGHT.push(ctl);
+    fetch(api,{signal:ctl?ctl.signal:undefined,method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
       .then(function(r){ if(!r.ok) throw new Error('Server error ('+r.status+')'); return r.json(); })
-      .then(function(j){ if(j&&j.ok) res(j.result); else fail(rej,(j&&j.error)||'Unknown server error'); })
-      .catch(function(e){ var m=(e&&e.message)||String(e); fail(rej,/fetch|network|load failed/i.test(m)?'Network error — check your internet connection.':m); });
+      .then(function(j){ end(); setNet(true); if(j&&j.ok&&(fn==='apiBootstrap'||fn==='apiPing')) S.srvV=j.result.version; if(j&&j.ok) res(j.result); else fail(rej,(j&&j.error)||'Unknown server error'); })
+      .catch(function(e){ end(); var m=(e&&e.message)||String(e), net=/fetch|network|load failed|abort|cancel/i.test(m)||(e&&e.name==='AbortError'); if(net&&!document.hidden) setNet(false); fail(rej,net?'Network error — check your internet connection.':m); });
   });
 }
 function linkify(u){
@@ -685,7 +698,6 @@ function setupPwa(){
     var reloaded=false;
     navigator.serviceWorker.addEventListener('controllerchange',function(){ if(reloaded) return; reloaded=true; location.reload(); });
   }
-  window.addEventListener('online',function(){ if(S.offline&&S.token){ toast('Back online'); S.offline=false; boot(); } });
 }
 function updateBar(worker){
   var b=document.createElement('div'); b.className='toast'; b.style.cssText+='display:flex;gap:12px;align-items:center;bottom:90px';
@@ -703,7 +715,7 @@ function renderLogin(msg){
     '<div class="feat"><span class="dotic">'+ic('upload')+'</span>Hand in assignments from your phone</div>'+
     '<div class="feat"><span class="dotic">'+ic('chart')+'</span>Teachers and office, all connected</div></div></div>'+
     '<div class="small" style="color:#7F8BB5">© '+new Date().getFullYear()+' '+esc(ACADEMY)+'</div></div>'+
-    '<div class="auth-form"><div class="auth-card"><h1>Welcome back</h1><p class="muted small">Students sign in with their Student ID (e.g. LOA-2026-0001). Staff use their email.</p>'+
+    '<div class="auth-form"><div class="auth-card"><h1>Welcome back</h1><p class="muted small">Students sign in with their Student ID (e.g. LOA101). Staff use their email.</p>'+
     '<label>Login ID</label><input id="lid" autocomplete="username" value="'+esc(load('lo_last')||'')+'" placeholder="Student ID or email">'+
     '<label>PIN</label><input id="lpin" class="pinput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••">'+
     '<div class="err" id="lerr">'+esc(msg||'')+'</div>'+
@@ -737,9 +749,9 @@ function savePin(){
 
 /* ---------- boot ---------- */
 function boot(){
-  if(!S.data) { document.body.className='bare'; $('app').innerHTML='<div class="spinner" style="margin-top:30vh"></div>'; } else $('app').innerHTML=skel();
+  if(!S.data) { document.body.className='bare'; $('app').innerHTML=splash(); } else $('app').innerHTML=skel();
   call('apiBootstrap',S.token).then(function(data){
-    S.data=data; S.offline=false; store('lo_cache',data); render();
+    S.data=data; S.offline=false; S.bootT=Date.now(); store('lo_cache',data); render();
   }).catch(function(e){
     if(!S.token) return;
     var cached=load('lo_cache'), net=/network|failed to fetch|timeout|offline|connection/i.test(e.message);
@@ -772,7 +784,7 @@ function render(){
   if(u.role==='Student') renderStudent(); else renderStaff();
 }
 function offlineBanner(){
-  if(!S.offline) return versionBanner();
+  if(!S.offline||isStaff()) return versionBanner();
   return S.offline? '<div class="banner">You are viewing saved data from '+dt(S.data.serverTime)+'. Connect to the internet to submit work or see updates. <a href="#" onclick="S.offline=false;boot();return false;">Retry</a></div>' : '';
 }
 
@@ -868,7 +880,7 @@ var VIEW_PERM={Overview:null,Leads:['leads.view','leads.edit'],Register:['studen
   Fees:['fees.view','fees.collect'],Finance:['finance.view','finance.edit'],Courses:['courses.manage'],Website:['website.edit'],Staff:['staff.manage'],Settings:['settings.manage'],Growth:['growth.activate'],Kits:['kits.manage']};
 var PORTAL_ROLES=['Student','Parent','Sponsor'];
 var ALL_PERMS=['overview.view','leads.view','leads.edit','students.register','students.view','students.edit','sponsors.manage','fees.view','fees.collect','finance.view','finance.edit','courses.manage','courses.teach_all','staff.manage','settings.manage','website.edit','growth.activate','kits.manage'];
-var CLIENT_VERSION='6.9.0';
+var CLIENT_VERSION='6.10.0';
 function myPermList(){
   if(!S.data) return [];
   if(S.data.perms) return S.data.perms;
@@ -879,8 +891,8 @@ function myPermList(){
 }
 function can(p){ var m=myPermList(); return [].concat(p).some(function(x){ return m.indexOf(x)>=0; }); }
 function versionBanner(){
-  if(!S.data||!isStaff()||S.data.version===CLIENT_VERSION) return '';
-  var sv=S.data.version||'older', screensOld=S.data.version && S.data.version>CLIENT_VERSION;
+  if(!S.data||!isStaff()||!S.srvV||S.srvV===CLIENT_VERSION) return '';
+  var sv=S.srvV, screensOld=verNum(sv)>verNum(CLIENT_VERSION);
   var how = screensOld
     ? (IS_PWA ? 'Upload the new <b>index.html</b> and <b>sw.js</b> to your GitHub repository (keep config.js), wait 1–2 minutes, then reload this page.'
               : 'In Apps Script, paste the new <b>Index.html</b>, save, then Deploy ▸ Manage deployments ▸ ✏ Edit ▸ New version.')
@@ -904,7 +916,7 @@ function renderStaff(){
   $('app').innerHTML=offlineBanner()+'<div id="view"></div>';
   ({Overview:renderOverview,Leads:vLeads,Register:vRegister,Students:vStudents,Sponsors:vSponsors,Fees:vFees,Finance:vFinance,Courses:vCourses,Website:vWebsite,Staff:vStaff,Settings:vSettings,Growth:vGrowth,Kits:vKits,Activity:vActivity,Programmes:vProgrammes})[S.view]();
 }
-function go(v){ if(S.offline && v!=='Overview' && v!=='Finance'){ toast('Connect to the internet first.'); return; } S.view=v; S.tab=null; S.studentId=null; S.kitCode=null; S.kitFromCourse=null; window.scrollTo(0,0); if(v==='Overview' && !S.offline) boot(); else renderStaff(); }
+function go(v){ S.view=v; S.tab=null; S.studentId=null; S.kitCode=null; S.kitFromCourse=null; window.scrollTo(0,0); if(v==='Overview' && !S.offline) boot(); else renderStaff(); }
 function renderOverview(){
   var u=S.data.user, first=String(u.name||u.loginId).split(' ')[0];
   var h=(myViews()?'':offlineBanner())+'<div class="greet"><div><p>'+greeting()+'</p><h1>'+esc(first)+'</h1></div>';
@@ -938,7 +950,7 @@ function renderOverview(){
 function openCourse(id){
   if(S.offline){ toast('Connect to the internet to open a course.'); return; }
   target().innerHTML=skel();
-  call('apiCourseDetail',S.token,id).then(function(c){ S.course=c; S.tab=S.tab||'Roster'; renderCourse(); })
+  call('apiCourseDetail',S.token,id).then(function(c){ S.course=overlayCourse(c); S.tab=S.tab||'Roster'; renderCourse(); })
    .catch(function(e){ toast(e.message); renderStaff(); });
 }
 function backFromCourse(){ S.tab=null; if(S.data.user.role==='Admin') boot(); else renderStaff(); }
@@ -1144,7 +1156,7 @@ function guessCourse(text,courses){
 /* ---------- Leads ---------- */
 function vLeads(){
   loading();
-  call('apiAdminLeads',S.token).then(function(r){ S.leads=r.leads; S.leadCourses=r.courses; S.formSources=r.formSources||[]; S.confirmText=r.confirmText||''; S.leadFilter=S.leadFilter||{q:'',st:'Open'}; drawLeads(); }).catch(failView);
+  call('apiAdminLeads',S.token).then(function(r){ S.leads=overlayLeads(r.leads); S.leadCourses=r.courses; S.formSources=r.formSources||[]; S.confirmText=r.confirmText||''; S.leadFilter=S.leadFilter||{q:'',st:'Open'}; drawLeads(); }).catch(failView);
 }
 function drawLeads(){
   var f=S.leadFilter;
@@ -1182,7 +1194,7 @@ function leadPill(s){ var m={New:'info',Contacted:'',Interested:'warn',Applied:'
 function quickStatus(i,st){
   if(st==='Enrolled' && !S.leads[i].StudentID){ drawLeadList(); enrollLead(i); return; }
   var l=S.leads[i]; l.Status=st;
-  call('apiSaveLead',S.token,{LeadID:l.LeadID,FullName:l.FullName,Status:st}).then(function(){ toast('Status updated'); drawLeads(); }).catch(function(e){ toast(e.message); });
+  call('apiSaveLead',S.token,{LeadID:l.LeadID,FullName:l.FullName,Status:st}).then(function(r){ toast(r&&r.queued?SAVED_HERE:'Status updated'); if(r&&r.queued) l._w='wait'; drawLeads(); }).catch(function(e){ toast(e.message); });
 }
 function editLead(i){
   var l=i===undefined?{}:S.leads[i];
@@ -1256,6 +1268,7 @@ function vRegister(){
       (open.length?'':'<p class="err">No open courses — add one under Courses first.</p>')+'</div>'+
       '<div class="card"><h3>Payment now (optional)</h3>'+paymentFields('')+'</div>'+
       '<div class="err" id="rerr"></div><button class="btn" id="rbtn" style="width:100%" onclick="doRegister()">Register &amp; enroll</button>';
+    draftForm('reg',target());
   }).catch(failView);
 }
 function doRegister(){
@@ -1293,7 +1306,7 @@ function drawStudentList(){
   }).join('');
 }
 function openStudent(id){
-  S.studentId=id; loading();
+  S.studentId=id; loading(((S.students||[]).filter(function(x){ return x.StudentID===id; })[0]||{}).FullName||'Student');
   call('apiStudentRecord',S.token,id).then(function(r){ S.rec=r; drawStudent(); }).catch(failView);
 }
 function drawStudent(){
@@ -1647,7 +1660,7 @@ function recompute(btn){ busy(btn,true,'Working…'); call('apiRecompute',S.toke
 /* ================================================================== */
 function renderPublic(){
   document.body.className='bare';
-  $('app').innerHTML='<div class="spinner" style="margin-top:30vh"></div>';
+  $('app').innerHTML=splash();
   call('apiPublicInfo').then(function(p){
     S.pub=p; S.pubT=Date.now();
     $('app').innerHTML='<div class="pub-hero"><div class="brand"><img src="'+LOGO.light+'" alt="'+esc(p.academy)+'" style="height:60px"></div>'+
@@ -3954,14 +3967,18 @@ call=function(fn){
   var p;
   if(READS[fn]&&S.data){
     var key=vcKey(fn,args), hit=VC[key], here=NAV.key;
-    var fresh=function(){ return _call.apply(null,[fn].concat(args)).then(function(r){ var js=JSON.stringify(r); var changed=!VC[key]||VC[key].j!==js; VC[key]={t:Date.now(),j:js}; vcSave(); return {r:r,changed:changed}; }); };
-    if(hit){
-      p=Promise.resolve(JSON.parse(hit.j));
+    var fresh=function(){ return read10(fn,args).then(function(r){ return {changed:vcPut(fn,args,r),r:r}; }); };
+    if(hit&&(!hit.old||S.offline||navigator.onLine===false)){
+      p=Promise.resolve(JSON.parse(hit.j)); shown(hit.t);
       if(Date.now()-hit.t>8000){ NAV.pending++; fresh().then(function(x){ if(x.changed) setTimeout(function(){ refreshScreen(here); },50); }).catch(function(){}).then(barDone); }
-    } else p=fresh().then(function(x){ return x.r; });
+    } else p=fresh().then(function(x){ return x.r; },function(e){
+      if(isNet(e)&&hit){ shown(hit.t); return JSON.parse(hit.j); }
+      var nc=isNet(e)&&nearCopy(fn,args); if(nc) return nc;
+      if(isNet(e)) throw new Error('This page is not saved on this phone yet. Open it once while you are online.');
+      throw e; });
   } else {
-    p=_call.apply(null,[fn].concat(args));
-    if(!READS[fn]&&!KEEP[fn]) p.then(function(){ VC={}; vcSave(); },function(){});
+    p=send10(fn,args);
+    if(!READS[fn]&&!KEEP[fn]) p.then(function(r){ if(!(r&&r.queued)) vcOld(fn); },function(){});
   }
   p.then(done,done);
   return p;
@@ -3975,7 +3992,7 @@ boot=function(){
   if(!S.data&&cached&&cached.user&&!NAV.bootedFast){
     NAV.bootedFast=true; S.data=cached; render();
     _call('apiBootstrap',S.token).then(function(data){
-      S.data=data; S.offline=false; store('lo_cache',data);
+      S.data=data; S.offline=false; S.bootT=Date.now(); store('lo_cache',data);
       if(quietMoment()){ var y=window.scrollY; NAV.replay=true; _render(); NAV.replay=false; setTimeout(function(){ window.scrollTo(0,y); },60); }
     }).catch(function(e){
       if(!S.token) return;
@@ -4154,11 +4171,10 @@ function seatsText(cl){ return (cl.Capacity!==''&&cl.Capacity!=null)?cl.students
 function classChoiceLabel(cl){ return cl.label+' — '+seatsText(cl)+(cl.OwnFee!==''&&cl.OwnFee!=null?' · '+money(cl.Fee,cl.FeeCurrency):'')+(cl.Status&&cl.Status!=='Open'?' · '+cl.Status:''); }
 
 function openCourse(id,classId){
-  if(S.offline){ toast('Connect to the internet to open a course.'); return; }
-  target().innerHTML=skel();
+  loading((((S.data.staff||{}).courses||[]).filter(function(x){ return x.CourseID===id; })[0]||{}).CourseName||'Course');
   S.courseClass=S.courseClass||{};
   var cid=classId||S.courseClass[id]||null;
-  call('apiCourseDetail',S.token,id,cid).then(function(c){ S.course=c; S.tab=S.tab||'Roster'; renderCourse(); })
+  call('apiCourseDetail',S.token,id,cid).then(function(c){ S.course=overlayCourse(c); S.tab=S.tab||'Roster'; renderCourse(); })
    .catch(function(e){ toast(e.message); renderStaff(); });
 }
 function courseClassSel(){ return S.course&&S.course.classId&&S.course.classId!=='all'?S.course.classId:''; }
@@ -4217,7 +4233,7 @@ function saveAttendance(){
   var id=S.course.course.CourseID, cl=courseClassSel();
   $('abtn').disabled=true;
   call('apiSaveAttendance',S.token,id,$('adate').value,$('atopic').value.trim(),marks,cl||null)
-    .then(function(){ toast('Attendance saved ✔'); openCourse(id,cl||null); })
+    .then(function(r){ toast(r&&r.queued?SAVED_HERE:'Attendance saved ✔'); openCourse(id,cl||null); })
     .catch(function(e){ toast(e.message); $('abtn').disabled=false; });
 }
 function tAssignments(){
@@ -4413,6 +4429,10 @@ function saveFollowUp(){
   busy($('fubtn'),true);
   call('apiFollowUp',S.token,l.LeadID,{note:val('fu_note'),contacted:$('fu_c').checked,status:st,next:val('fu_next'),nextNote:val('fu_nn')}).then(function(r){
     closeModal();
+    if(!r||!r.lead||r.queued){
+      if(r&&r.queued&&S.data.followUps&&S.data.followUps.list) S.data.followUps.list=S.data.followUps.list.filter(function(x){ return x.LeadID!==l.LeadID; });
+      toast(r&&r.queued?SAVED_HERE:'Saved'); chrome(); if(S.view==='Leads') vLeads(); else if(S.view==='Overview') renderStaff(); return;
+    }
     S.data.followUps=r.followUps; store('lo_cache',S.data);
     if(S.leads) S.leads.forEach(function(x,i){ if(x.LeadID===r.lead.LeadID) S.leads[i]=r.lead; });
     toast(r.lead.FollowUpAt?'Saved · next follow-up '+d(r.lead.FollowUpAt):'Saved · no more follow-ups');
@@ -4508,7 +4528,7 @@ function drawLeads(){
   var dueCount=S.leads.filter(isDue).length;
   var chips=[{v:'Due',t:'Follow up ('+dueCount+')'},{v:'Open',t:'Open ('+openCount+')'},{v:'All',t:'All ('+S.leads.length+')'},{v:'Online',t:'Online ('+S.leads.filter(onlineKind).length+')'}].concat(LEAD_STATUSES.map(function(s){return {v:s,t:s+' ('+(counts[s]||0)+')'};}));
   target().innerHTML='<div class="row" style="align-items:center"><h1 style="flex:2">Leads</h1>'+
-    (can('leads.edit')?'<div class="actions"><button class="btn sm" onclick="editLead()">＋ Add lead</button> <button class="btn sm secondary" id="ibtn" onclick="runImport(this)">Import forms</button></div>':'')+'</div>'+
+    (can('leads.edit')?'<div class="actions"><button class="btn sm" onclick="editLead()">＋ Add lead</button> <button class="btn sm secondary" id="ibtn" onclick="runImport(this)">Import forms</button> <button class="btn sm secondary" onclick="findDoubles()">Find duplicates</button></div>':'')+'</div>'+
     '<input id="lq" placeholder="Search name, phone, course…" value="'+esc(f.q)+'" oninput="S.leadFilter.q=this.value;drawLeadList()">'+
     '<div class="chips">'+chips.map(function(c){ return '<button class="chip'+(f.st===c.v?' on':'')+(c.v==='Due'&&dueCount?' due':'')+'" onclick="S.leadFilter.st=\''+c.v+'\';drawLeads()">'+esc(c.t)+'</button>'; }).join('')+'</div>'+
     '<div id="llist"></div>';
@@ -4530,7 +4550,7 @@ function drawLeadList(){
 }
 function leadCard(l,inFam){
     var i=S.leads.indexOf(l), cl=leadClassLabel(l);
-    return '<div class="'+(inFam?'famkid':'card lead')+'"><div class="list-item" style="padding:0;border:none"><div class="who">'+avatar(l.FullName)+'<div style="flex:1;min-width:0"><b>'+esc(l.FullName)+'</b> '+leadPill(l.Status)+' '+onlinePill(l)+' '+fuPill(l)+
+    return '<div class="'+(inFam?'famkid':'card lead')+'"><div class="list-item" style="padding:0;border:none"><div class="who">'+avatar(l.FullName)+'<div style="flex:1;min-width:0"><b>'+esc(l.FullName)+'</b> '+leadPill(l.Status)+' '+onlinePill(l)+' '+fuPill(l)+' '+waitPill(l)+
       (inFam?(l.Age||l.Gender?'<div class="small">'+esc([l.Gender,l.Age?'age '+l.Age:''].filter(String).join(', '))+'</div>':''):'<div class="small">'+esc(l.Phone)+contactLinks(l.Phone,leadGreeting(l))+(l.Email?' · '+esc(l.Email):'')+'</div>')+
       '<div class="small muted">'+(l.CourseInterest?'Interested in <b>'+esc(l.CourseInterest)+'</b>'+(cl?' ('+esc(cl)+')':'')+' · ':'')+esc(l.Source||'')+' · '+d(l.Timestamp)+'</div>'+
       confirmTick(l)+(l.FollowUpNote&&l.FollowUpAt?'<div class="small" style="margin-top:4px">'+ic('clock')+' '+esc(l.FollowUpNote)+'</div>':'')+
@@ -4757,7 +4777,6 @@ submitPublic=function(){
 var GS={t:null,n:0};
 function openSearch(){
   if(!isStaff()) return;
-  if(S.offline){ toast('Connect to the internet to search.'); return; }
   modal('<div class="gsearch"><div class="gs-in">'+ic('search')+'<input id="gs_q" placeholder="Search students, leads, receipts, courses, venues…" autocomplete="off" oninput="gsType()"></div>'+
     '<div id="gs_r" class="small muted" style="margin-top:12px">Type a name, a phone number (4+ digits), a receipt number, a course or a venue.</div></div>');
   setTimeout(function(){ if($('gs_q')) $('gs_q').focus(); },60);
@@ -4885,7 +4904,6 @@ function pgCreate(t){
 
 /* ---------- one programme ---------- */
 function openProgramme(pid,tab){
-  if(S.offline){ toast('Connect to the internet first.'); return; }
   if(S.view!=='Programmes'){ S.view='Programmes'; chrome(); if(!$('view')) $('app').innerHTML=offlineBanner()+'<div id="view"></div>'; }
   if(S.pgId!==pid) S.pgTab=null;
   S.pgId=pid; if(tab) S.pgTab=tab;
@@ -5400,6 +5418,664 @@ mqSend=function(j,ch){
   if(S.view==='Leads'&&$('llist')) drawLeadList();
 };
 
+/* ================================================================== */
+/* v6.10 — works offline, sends by itself, never saves twice           */
+/* ================================================================== */
+READS.apiDuplicates=0;
+function isNet(e){ return /network ?error|HTTP 0\b|server error \(|unexpected token|not valid json|json\.parse|STILL_SAVING|lock timeout|holding the lock|too many times|simultaneous/i.test(String((e&&e.message)||e||'')); }
+function meId(){ return String((S.data&&S.data.user&&S.data.user.loginId)||'').toLowerCase(); }
+function newRid(){
+  var a=new Uint8Array(12); (window.crypto||window.msCrypto).getRandomValues(a);
+  return 'r'+Date.now().toString(36)+[].map.call(a,function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+}
+function hash53(s){
+  var h1=0xdeadbeef,h2=0x41c6ce57;
+  for(var i=0,c;i<s.length;i++){ c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(36)+(h1>>>0).toString(36)+s.length.toString(36);
+}
+function wait(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function whenVisible(){ return !document.hidden?Promise.resolve():new Promise(function(r){ var f=function(){ if(!document.hidden){ document.removeEventListener('visibilitychange',f); r(); } }; document.addEventListener('visibilitychange',f); }); }
+/* A dropped connection (the phone paused the app, weak network) is tried again before anyone sees an error */
+function tryFew(job,delays){
+  return job().catch(function(e){
+    if(!isNet(e)||!delays.length||navigator.onLine===false) throw e;
+    return whenVisible().then(function(){ return wait(delays[0]); }).then(function(){ return tryFew(job,delays.slice(1)); });
+  });
+}
+function read10(fn,args){ return tryFew(function(){ return _call.apply(null,[fn].concat(args)); },[700,2500]); }
+
+/* ---------- online / offline ---------- */
+function setNet(on){
+  if(!IS_PWA||!!S.offline===!on){ return; }
+  S.offline=!on; netBar();
+  if(on) setTimeout(comeBack,50);
+}
+function comeBack(){ flushQ(); if(S.data&&S.token) quietBoot(); }
+function quietBoot(){
+  if(!S.token||!S.data||S.bootBusy) return; S.bootBusy=true;
+  var tok=S.token;
+  _call('apiBootstrap',tok).then(function(data){
+    if(S.token!==tok) return;
+    S.data=data; store('lo_cache',data); S.bootT=Date.now(); if(isStaff()&&quietMoment()) chrome();
+    refreshScreen(NAV.key); prefetch();
+  }).catch(function(){}).then(function(){ S.bootBusy=false; netBar(); });
+}
+function wake(){
+  if(document.hidden) return;
+  var away=S.hidAt?Date.now()-S.hidAt:0; S.hidAt=0;
+  if(away>3000) INFLIGHT.slice().forEach(function(c){ try{ c.abort(); }catch(e){} });   // requests the phone froze: start them again
+  idbPull().then(function(){
+    flushQ();
+    if(S.token&&S.data&&(S.offline||!S.bootT||Date.now()-S.bootT>60000)) quietBoot();
+  });
+}
+document.addEventListener('visibilitychange',function(){ if(document.hidden){ S.hidAt=Date.now(); vcWrite(); if(waiting().length) askSync(); } else wake(); });
+window.addEventListener('pageshow',function(e){ if(e.persisted) wake(); });
+window.addEventListener('pagehide',function(){ vcWrite(); });
+window.addEventListener('online',function(){ wake(); });
+window.addEventListener('offline',function(){ setNet(false); });
+setInterval(function(){
+  if(document.hidden||!IS_PWA||navigator.onLine===false) return;
+  if(waiting().length) flushQ(); else if(S.offline) _call('apiPing').catch(function(){});
+},15000);
+
+/* ---------- entries waiting on this phone ---------- */
+var Q=load('lo_q')||[], RIDS=load('lo_rids')||{}, SENT=load('lo_sent')||[], WAITERS={}, FLUSH=null;
+var CANWAIT={apiSaveLead:1,apiFollowUp:1,apiSaveAttendance:1,apiRegisterStudent:1,apiLogContact:1};
+var NUMBERED={apiSaveLead:1,apiFollowUp:1,apiSaveAttendance:1,apiRegisterStudent:1,apiLogContact:1,apiEnrollLead:1,apiEnrollStudent:1,apiRecordPayment:1,apiSaveTransaction:1,
+  apiPublicRegister:1,apiPublicRegisterFamily:1,apiSaveFamily:1,apiCreateAssignment:1,apiSubmitAssignment:1,apiAddStaff:1,apiAddGuardian:1,apiSaveSponsor:1,apiAddSponsorship:1,apiSaveCourse:1,apiSaveClass:1};
+function keepLocal(k,v){   // like store(), but says whether it worked
+  var s=JSON.stringify(v);
+  try{ localStorage.setItem(k,s); return true; }catch(e){}
+  try{ VC={}; localStorage.removeItem('lo_vc'); localStorage.setItem(k,s); return true; }catch(e2){ return false; }
+}
+function mineQ(){ var me=meId(); return Q.filter(function(x){ return x.who===me; }); }
+function waiting(){ return mineQ().filter(function(x){ return x.st==='wait'; }); }
+function send10(fn,args){
+  if(!NUMBERED[fn]) return _call.apply(null,[fn].concat(args));
+  var pay=fn==='apiRegisterStudent'&&args[3]&&Number(args[3].amount)>0;
+  if(CANWAIT[fn]&&!pay&&S.data&&S.token) return addQ(fn,args);
+  return once(fn,args);
+}
+function sendReq(rid,fn,args){
+  return _call('apiSend',rid,fn,args).catch(function(e){
+    if(/^Unknown request/.test(e.message)&&S.srvV&&verNum(S.srvV)<verNum('6.10.0')) return _call.apply(null,[fn].concat(args));   // the server is not updated yet
+    throw e;
+  });
+}
+/* Saves that need a connection. The number stays the same until the server has answered, so pressing the button again is safe. */
+function once(fn,args){
+  var key=hash53(meId()+'|'+fn+'|'+JSON.stringify(args.map(function(x){ return x===S.token?'~':x; }),function(k,v){ return k==='ms'?undefined:v; }));
+  var r=RIDS[key]; if(!r||Date.now()-r.t>86400000) r=RIDS[key]={id:newRid(),t:Date.now()};
+  Object.keys(RIDS).forEach(function(k){ if(Date.now()-RIDS[k].t>86400000) delete RIDS[k]; });
+  store('lo_rids',RIDS);
+  var first=waiting().length?flushQ():Promise.resolve();
+  return first.then(function(){ return tryFew(function(){ return sendReq(r.id,fn,args); },[800,2500,5000]); }).then(function(x){ delete RIDS[key]; store('lo_rids',RIDS); return x; },function(e){
+    if(isNet(e)) throw new Error('No connection. What you typed is still here: when you are back online, press the button again. It will not be saved twice.');
+    delete RIDS[key]; store('lo_rids',RIDS);
+    var m=String(e.message).split('|');
+    if(m[0]==='DUPPAY'){
+      var i=args.map(function(a){ return !!(a&&typeof a==='object'&&a.amount!==undefined); }).indexOf(true);
+      if(i>=0&&confirmBox('A payment of '+m[2]+' was recorded for this student a few minutes ago ('+m[1]+'). Record another one?')){ var again=args.slice(); again[i]=Object.assign({},args[i],{force:true}); return once(fn,again); }
+      throw new Error('Not recorded again. The first payment is '+m[1]+'.');
+    }
+    throw e;
+  });
+}
+function qLabel(fn,a){
+  var nm=function(id){ var l=(S.leads||[]).concat((S.data.followUps||{}).list||[]).filter(function(x){ return x.LeadID===id; })[0]; return l?l.FullName:id; };
+  if(fn==='apiSaveLead') return (a[1].LeadID?'Lead changed: ':'New lead: ')+(a[1].FullName||nm(a[1].LeadID));
+  if(fn==='apiFollowUp') return 'Follow-up: '+nm(a[1]);
+  if(fn==='apiRegisterStudent') return 'New student: '+a[1].FullName;
+  if(fn==='apiSaveAttendance'){ var c=((S.data.staff||{}).courses||[]).filter(function(x){ return x.CourseID===a[1]; })[0]; return 'Attendance: '+(c?c.CourseName:a[1])+', '+d(a[2]); }
+  return 'Message record';
+}
+function addQ(fn,args){
+  var at=new Date().toISOString(), a=args.map(function(x){ return x===S.token?'~':x; });
+  if(fn==='apiSaveLead'||fn==='apiRegisterStudent') a[1]=Object.assign({},a[1],{at:at});
+  if(fn==='apiFollowUp') a[2]=Object.assign({},a[2],{at:at});
+  var it={rid:newRid(),fn:fn,args:JSON.parse(JSON.stringify(a)),at:at,who:meId(),st:'wait',label:qLabel(fn,args)};
+  Q.push(it);
+  if(!keepLocal('lo_q',Q)){ Q.pop(); return once(fn,args); }   // no room on this phone: only save if the server answers
+  idbPut('q',it); netBar();
+  return new Promise(function(res,rej){
+    WAITERS[it.rid]={res:res,rej:rej};
+    if(navigator.onLine===false) return settle(it.rid);
+    setTimeout(function(){ settle(it.rid); },S.offline?5000:(fn==='apiRegisterStudent'?25000:12000));   // slow network: carry on, it is safe on the phone
+    flushQ();
+  });
+}
+function settle(rid){ var w=WAITERS[rid]; if(!w) return; delete WAITERS[rid]; w.res({queued:true,rid:rid}); netBar(); }
+function qRemove(rid){ Q=Q.filter(function(x){ return x.rid!==rid; }); keepLocal('lo_q',Q); idbDel('q',rid); }
+function qDone(it,r){
+  qRemove(it.rid); vcOld(it.fn);
+  var w=WAITERS[it.rid];
+  if(w){ delete WAITERS[it.rid]; w.res(r); return; }
+  S.sentN=(S.sentN||0)+1;
+  if(it.fn==='apiRegisterStudent'&&r&&typeof r==='object'){ SENT.push({rid:it.rid,who:it.who,r:r,label:it.label}); keepLocal('lo_sent',SENT); }
+}
+function qFail(it,msg){
+  var w=WAITERS[it.rid];
+  if(w){ delete WAITERS[it.rid]; qRemove(it.rid); w.rej(new Error(msg)); return; }
+  Q.forEach(function(x){ if(x.rid===it.rid){ x.st='err'; x.err=msg; } }); keepLocal('lo_q',Q); idbDel('q',it.rid);
+}
+/* Sends the waiting entries one by one, in the order they were made */
+function flushQ(){
+  if(FLUSH) return FLUSH;
+  if(!S.token||!S.data||!waiting().length) return Promise.resolve();
+  var tok=S.token;
+  var step=function(){
+    var it=waiting()[0]; if(!it||S.token!==tok) return;
+    return sendReq(it.rid,it.fn,it.args.map(function(x){ return x==='~'?tok:x; })).then(function(r){ qDone(it,r); return step(); },function(e){
+      if(isNet(e)||/SESSION_EXPIRED/.test(e.message)){ mineQ().forEach(function(x){ settle(x.rid); }); askSync(); return; }
+      qFail(it,e.message); return step();
+    });
+  };
+  FLUSH=Promise.resolve().then(step).catch(function(){}).then(function(){
+    FLUSH=null; netBar();
+    if(S.sentN){ toast(plural(S.sentN,'entry').replace(/entrys$/,'entries')+' sent'); S.sentN=0; refreshFollowUps(); refreshScreen(NAV.key); }
+  });
+  return FLUSH;
+}
+
+/* ---------- the phone's background sender (Android) reads its copy from here ---------- */
+function idb(){
+  if(!IS_PWA||!window.indexedDB) return Promise.reject();
+  return idb.p||(idb.p=new Promise(function(res,rej){
+    var r=indexedDB.open('lighton',1);
+    r.onupgradeneeded=function(){ ['q','done','kv'].forEach(function(n){ r.result.createObjectStore(n,{keyPath:n==='kv'?'k':'rid'}); }); };
+    r.onsuccess=function(){ res(r.result); }; r.onerror=function(){ idb.p=null; rej(); };
+  }));
+}
+function idbRun(st,mode,job){ return idb().then(function(db){ return new Promise(function(res,rej){ var t=db.transaction(st,mode), q=job(t.objectStore(st)); t.oncomplete=function(){ res(q&&q.result); }; t.onerror=t.onabort=function(){ rej(); }; }); }); }
+function idbPut(st,v){ return idbRun(st,'readwrite',function(s){ return s.put(v); }).catch(function(){}); }
+function idbDel(st,k){ return idbRun(st,'readwrite',function(s){ return s.delete(k); }).catch(function(){}); }
+function idbPull(){   // what the background sender finished while the app was closed
+  return idbRun('done','readonly',function(s){ return s.getAll(); }).then(function(list){
+    (list||[]).forEach(function(x){
+      var it=Q.filter(function(q){ return q.rid===x.rid; })[0];
+      if(it){ if(x.ok) qDone(it,x.r); else qFail(it,x.err); }
+      idbDel('done',x.rid);
+    });
+    if(S.sentN&&!waiting().length&&S.data){ toast(plural(S.sentN,'entry').replace(/entrys$/,'entries')+' sent'); S.sentN=0; quietBoot(); }
+    netBar();
+  }).catch(function(){});
+}
+function askSync(){
+  if(!IS_PWA||!navigator.serviceWorker) return;
+  navigator.serviceWorker.ready.then(function(r){ if(r.sync) return r.sync.register('lo-send'); }).catch(function(){});
+}
+function tellSender(){ if(S.token&&S.data) idbPut('kv',{k:'me',token:S.token,who:meId(),api:apiUrl()}); else idbDel('kv','me'); }
+if(IS_PWA&&navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',function(e){ if(e.data==='lo-done') idbPull(); });
+
+/* ---------- the bar under the header ---------- */
+function netBar(){
+  var b=$('netbar'); if(!b){ var t=$('topbar'); if(!t) return; t.insertAdjacentHTML('afterend','<div id="netbar" role="status"></div>'); b=$('netbar'); }
+  if(!S.data||!S.token){ b.innerHTML=''; return; }
+  var me=meId(), w=waiting().length, er=mineQ().filter(function(x){ return x.st==='err'; }).length, ids=SENT.filter(function(x){ return x.who===me; }).length, p=[];
+  if(S.offline) p.push('<b>Offline</b>'+(w?'':' · you can keep working'));
+  if(w) p.push(plural(w,'entry').replace(/entrys$/,'entries')+(S.offline?' waiting to send':' sending…'));
+  if(er) p.push('<b>'+er+(er===1?' entry needs':' entries need')+' your attention</b>');
+  if(ids) p.push('<b>'+ids+' new student ID'+(ids===1?'':'s')+' ready</b>');
+  b.className=er?'bad':S.offline?'off':ids?'ok':'';
+  b.innerHTML=p.length?'<button onclick="waitSheet()">'+p.join(' · ')+(w||er||ids?' <u>View</u>':'')+'</button>':'';
+}
+function waitSheet(){
+  var me=meId(), list=mineQ(), ids=SENT.filter(function(x){ return x.who===me; });
+  modal('<h3>On this phone</h3>'+
+    (ids.length?'<h4 style="margin:14px 0 4px">New student IDs</h4>'+ids.map(function(x){ return '<div class="list-item"><div><b>'+esc(x.r.name||x.label)+'</b><div class="small muted">'+esc(x.r.studentId||'')+(x.r.course?' · '+esc(x.r.course):'')+'</div></div>'+
+      '<div style="display:flex;gap:6px"><button class="btn sm" onclick="sentShow(\''+x.rid+'\')">Show PIN</button><button class="btn sm secondary" onclick="sentDrop(\''+x.rid+'\')">Done</button></div></div>'; }).join(''):'')+
+    (list.length?'<h4 style="margin:14px 0 4px">Not sent yet</h4>'+list.map(function(x){
+      var dup=x.err&&x.err.indexOf('DUPLICATE|')===0, m=dup?x.err.split('|'):[];
+      return '<div class="list-item"><div style="min-width:0"><b>'+esc(x.label)+'</b><div class="small muted">'+dt(x.at)+'</div>'+
+        (x.st==='err'?'<div class="small err">'+(dup?esc(m[2])+' is already in Leads ('+esc(m[3])+').':esc(x.err))+'</div>':'')+'</div>'+
+        (x.st==='err'?'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm secondary" onclick="qAgain(\''+x.rid+'\','+dup+')">'+(dup?'Add anyway':'Try again')+'</button><button class="btn sm secondary" onclick="qDrop(\''+x.rid+'\')">'+(dup?'Do not add':'Remove')+'</button></div>':'<span class="pill info">Waiting</span>')+'</div>'; }).join('')+
+      '<p class="small muted">These are safe on this phone and go by themselves when there is internet. Do not clear the app\'s data before they are sent.</p>':'')+
+    (!list.length&&!ids.length?'<p class="muted">Everything on this phone has been sent.</p>':'')+
+    '<p class="small muted">'+verLine()+'</p><div class="row"><button class="btn secondary" onclick="closeModal()">Close</button><button class="btn" onclick="closeModal();S.offline?_call(\'apiPing\').catch(function(){ toast(\'Still offline\'); }):flushQ().then(function(){ quietBoot(); })">'+(S.offline?'Try to connect':'Send now')+'</button></div>');
+}
+function sentShow(rid){ var x=SENT.filter(function(s){ return s.rid===rid; })[0]; if(!x) return; closeModal(); pinModal(x.r,'Registered & enrolled ✅'); }
+function sentDrop(rid){ SENT=SENT.filter(function(s){ return s.rid!==rid; }); keepLocal('lo_sent',SENT); closeModal(); netBar(); if(SENT.length||mineQ().length) waitSheet(); }
+function qAgain(rid,force){
+  Q.forEach(function(x){ if(x.rid!==rid) return; var o=x.rid; x.st='wait'; delete x.err; if(force) x.args[1].force=true; idbPut('q',x); }); keepLocal('lo_q',Q);
+  closeModal(); netBar(); flushQ();
+}
+function qDrop(rid){
+  if(!confirmBox('Remove this entry from the phone? It has not been saved on the server.')) return;
+  var tmp='TMP-'+rid; Q.filter(function(x){ return x.rid===rid||JSON.stringify(x.args).indexOf('"'+tmp+'"')>=0; }).forEach(function(x){ qRemove(x.rid); });
+  closeModal(); netBar(); refreshScreen(NAV.key); if(mineQ().length) waitSheet();
+}
+
+/* ---------- saved copies of the screens ---------- */
+function vcWrite(){
+  clearTimeout(vcSaveT);
+  var s=JSON.stringify(VC), ks=Object.keys(VC).sort(function(a,b){ return VC[a].t-VC[b].t; });
+  while(s.length>2300000&&ks.length){ delete VC[ks.shift()]; s=JSON.stringify(VC); }   // drop the oldest first
+  try{ localStorage.setItem('lo_vc',s); }catch(e){}
+}
+vcSave=function(){ clearTimeout(vcSaveT); vcSaveT=setTimeout(vcWrite,400); };
+function vcOld(){ Object.keys(VC).forEach(function(k){ VC[k].old=1; }); vcSave(); }   // after a save: ask the server again, but keep the copy for offline
+function vcPut(fn,args,r){
+  var js=JSON.stringify(r), key=vcKey(fn,args), was=VC[key]; VC[key]={t:Date.now(),j:js};
+  if(fn==='apiCourseDetail'&&!args[2]&&r&&r.classId) VC[vcKey(fn,[args[0],args[1],r.classId])]={t:Date.now(),j:js};
+  vcSave(); return !was||was.j!==js;
+}
+/* Gets the main lists ready for offline use, quietly */
+function prefetch(){
+  if(!IS_PWA||!isStaff()||S.offline||S.preBusy||(S.preT&&Date.now()-S.preT<300000)) return;
+  S.preBusy=true; S.preT=Date.now(); var tok=S.token, jobs=[];
+  if(can('leads.view')) jobs.push(['apiAdminLeads']);
+  if(can(['courses.manage','students.register'])) jobs.push(['apiAdminCourses']);
+  if(can('students.view')) jobs.push(['apiAdminStudents']);
+  ((S.data.staff||{}).courses||[]).filter(function(c){ return c.students>0; }).slice(0,8).forEach(function(c){ jobs.push(['apiCourseDetail',c.CourseID,null]); });
+  var next=function(){
+    var j=jobs.shift(); if(!j||S.token!==tok||S.offline||document.hidden){ S.preBusy=false; return; }
+    var args=[tok].concat(j.slice(1)), hit=VC[vcKey(j[0],args)];
+    if(hit&&!hit.old&&Date.now()-hit.t<300000) return next();
+    _call.apply(null,[j[0]].concat(args)).then(function(r){
+      vcPut(j[0],args,r);
+      if(j[0]==='apiCourseDetail'&&r.classId==='all') (r.classes||[]).slice(0,6).forEach(function(x){ jobs.push(['apiCourseDetail',j[1],x.ClassID]); });
+      return wait(400).then(next);
+    }).catch(function(){ S.preBusy=false; });
+  };
+  setTimeout(next,1500);
+}
+
+/* ---------- what is waiting is shown in the lists ---------- */
+function overlayLeads(leads){
+  leads=(leads||[]).slice();
+  mineQ().forEach(function(x){
+    var a=x.args, find=function(id){ for(var i=0;i<leads.length;i++) if(leads[i].LeadID===id) return i; return -1; }, i, l;
+    if(x.fn==='apiSaveLead'){
+      if(!a[1].LeadID){ leads.unshift(Object.assign({},a[1],{LeadID:'TMP-'+x.rid,Timestamp:x.at,Status:a[1].Status||'New',_w:x.st})); return; }
+      i=find(a[1].LeadID); if(i>=0) leads[i]=Object.assign({},leads[i],a[1],{_w:x.st});
+    } else if(x.fn==='apiFollowUp'){
+      i=find(a[1]); if(i<0) return; l=Object.assign({},leads[i],{_w:x.st});
+      if(a[2].note) l.Notes=(l.Notes?l.Notes+'\n':'')+a[2].note;
+      if(a[2].status) l.Status=a[2].status; l.FollowUpAt=l.Status==='Lost'?'':a[2].next; l.FollowUpNote=a[2].nextNote; leads[i]=l;
+    }
+  });
+  return leads;
+}
+function waitPill(l){ return l._w?'<span class="pill '+(l._w==='err'?'bad':'warn')+'">'+ic('clock')+' '+(l._w==='err'?'Not sent':'Waiting to send')+'</span>':''; }
+function overlayCourse(c){
+  mineQ().forEach(function(x){
+    if(x.fn!=='apiSaveAttendance'||x.args[1]!==c.course.CourseID||(x.args[5]&&c.classId!=='all'&&x.args[5]!==c.classId)) return;
+    var marks={}; x.args[4].forEach(function(m){ marks[m.studentId]=m.status; });
+    var s=c.sessions.filter(function(q){ return isoDay(q.Date)===x.args[2]&&(!x.args[5]||!q.ClassID||q.ClassID===x.args[5]); })[0];
+    if(s){ s.marks=Object.assign({},s.marks,marks); if(x.args[3]) s.Topic=x.args[3]; } else c.sessions.unshift({Date:x.args[2],Topic:x.args[3],ClassID:x.args[5]||'',ClassName:'',marks:marks});
+  });
+  return c;
+}
+var SAVED_HERE='Saved on this phone. It will be sent when there is internet.';
+
+/* ---------- the same person twice ---------- */
+function samePerson(a,b){
+  var parts=function(v){ return String(v||'').toLowerCase().replace(/['’`]/g,'').split(/[^0-9a-z\u00c0-\uffff]+/).filter(String); }, sfx=/^(jr|sr|junior|senior|ii|iii|iv)$/;
+  var x=parts(a), y=parts(b), sx=x.filter(function(w){ return sfx.test(w); }).join().replace('junior','jr').replace('senior','sr'), sy=y.filter(function(w){ return sfx.test(w); }).join().replace('junior','jr').replace('senior','sr');
+  if(sx!==sy) return false;
+  x=x.filter(function(w){ return !sfx.test(w); }); y=y.filter(function(w){ return !sfx.test(w); });
+  if(!x.length||!y.length) return false;
+  if(x.length>y.length){ var t=x; x=y; y=t; } y=y.slice();
+  return x.every(function(w){ for(var i=0;i<y.length;i++) if(y[i]===w||(x.length>1&&(w.length===1||y[i].length===1)&&y[i].charAt(0)===w.charAt(0))){ y.splice(i,1); return true; } return false; });
+}
+function twinOf(o){
+  var p=intlPhone(o.Phone), e=String(o.Email||'').trim().toLowerCase();
+  return (S.leads||[]).filter(function(l){
+    if(!samePerson(l.FullName,o.FullName)) return false;
+    var lp=intlPhone(l.Phone), le=String(l.Email||'').trim().toLowerCase();
+    return (p.length>=7&&lp===p)||(e&&le===e)||(!p&&!e&&!lp&&!le&&String(l.FullName).trim().toLowerCase()===String(o.FullName).trim().toLowerCase());
+  })[0];
+}
+function showTwin(id,name,status,contact){
+  $('lferr').innerHTML='<div class="banner" style="margin:10px 0 0"><b>'+esc(name)+' is already in Leads</b><div class="small">'+esc([status||'New',contact].filter(String).join(' · '))+'</div>'+
+    '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn sm" onclick="openTwin(\''+esc(id)+'\')">Open that lead</button><button class="btn sm secondary" onclick="S.lfForce=true;saveLead(\'\')">Add anyway</button></div></div>';
+  $('lferr').scrollIntoView({block:'nearest'}); busy($('lfbtn'),false);
+}
+function openTwin(id){
+  var i=-1; (S.leads||[]).forEach(function(l,k){ if(l.LeadID===id) i=k; }); closeModal();
+  if(i>=0) return editLead(i);
+  S.leadFilter={q:'',st:'All'}; vcOld(); vLeads(); toast('Lead '+id+' is in the list.');
+}
+saveLead=function(id){
+  var o={LeadID:id||undefined};
+  ['FullName','Phone','Email','Gender','Age','Location','CourseInterest','Source','Status','Notes','FollowUpAt','FollowUpNote'].forEach(function(f){ o[f]=val('lf_'+f); });
+  o.ClassID=$('lf_ClassID')?val('lf_ClassID'):'';
+  var force=S.lfForce; S.lfForce=false;
+  if(!String(o.FullName).trim()){ $('lferr').textContent='Name is required.'; return; }
+  if(!id&&!force){ var t=twinOf(o); if(t) return showTwin(t.LeadID,t.FullName,t.Status,t.Phone||t.Email); }
+  if(force) o.force=true;
+  busy($('lfbtn'),true);
+  call('apiSaveLead',S.token,o).then(function(r){ closeModal(); if(r&&r.queued) toast(SAVED_HERE); else { toast('Lead saved'); refreshFollowUps(); } vLeads(); })
+    .catch(function(e){ var m=String(e.message).split('|'); if(m[0]==='DUPLICATE') return showTwin(m[1],m[2],m[3],m[4]); if($('lferr')) $('lferr').textContent=e.message; else toast(e.message); busy($('lfbtn'),false); });
+};
+var _delLead=deleteLead;
+deleteLead=function(id){ if(String(id).indexOf('TMP-')===0){ closeModal(); return qDrop(id.slice(4)); } _delLead(id); };
+var _enroll10=enrollLead;
+enrollLead=function(i){ if(String((S.leads[i]||{}).LeadID).indexOf('TMP-')===0){ toast('Send this lead first: connect to the internet, then enroll.'); return; } _enroll10(i); };
+function findDoubles(){
+  modal('<h3>Find duplicates</h3><div id="dupbox"><div class="spinner"></div></div>');
+  _call('apiDuplicates',S.token).then(function(g){
+    S.dups=g; if(!$('dupbox')) return;
+    $('dupbox').innerHTML=g.length?'<p class="small muted">The same name with the same phone or email. Choose the one to keep. It gets the notes and missing details of the others, and the others are removed.</p>'+g.map(function(ls,n){
+      return '<div class="kid"><b>'+esc(ls[0].FullName)+'</b>'+ls.map(function(l,k){ return '<label class="perm" style="align-items:flex-start"><input type="radio" name="dup'+n+'" value="'+esc(l.LeadID)+'"'+(k===bestOf(ls)?' checked':'')+'> <span>'+esc(l.LeadID)+' · '+esc(l.Status||'New')+(l.StudentID?' · '+esc(l.StudentID):'')+
+        '<span class="small muted" style="display:block">'+esc([l.Phone,l.CourseInterest,l.Source].filter(String).join(' · '))+' · '+dt(l.Timestamp)+'</span></span></label>'; }).join('')+
+        '<button class="btn sm" style="margin-top:8px" onclick="mergeDup('+n+',this)">Merge '+ls.length+' into one</button></div>'; }).join(''):'<p>No duplicates found.</p>';
+    $('dupbox').insertAdjacentHTML('beforeend','<button class="btn secondary" style="width:100%;margin-top:12px" onclick="closeModal();vLeads()">Close</button>');
+  }).catch(function(e){ if($('dupbox')) $('dupbox').innerHTML='<p class="err">'+esc(isNet(e)?'This needs an internet connection.':e.message)+'</p><button class="btn secondary" onclick="closeModal()">Close</button>'; });
+}
+function bestOf(ls){ var b=0, o=['Lost','New','Contacted','Interested','Applied','Enrolled']; ls.forEach(function(l,i){ var x=ls[b]; if(!!l.StudentID>!!x.StudentID||(!!l.StudentID===!!x.StudentID&&o.indexOf(l.Status||'New')>o.indexOf(x.Status||'New'))) b=i; }); return b; }
+function mergeDup(n,b){
+  var ls=S.dups[n], keep=document.querySelector('input[name=dup'+n+']:checked').value;
+  if(!confirmBox('Merge these '+ls.length+' entries for '+ls[0].FullName+' into one?')) return;
+  busy(b,true,'Merging…');
+  _call('apiMergeLeads',S.token,keep,ls.map(function(l){ return l.LeadID; })).then(function(){ vcOld(); toast('Merged'); closeModal(); findDoubles(); })
+    .catch(function(e){ toast(isNet(e)?'No connection. Open Find duplicates again when you are online.':e.message); busy(b,false,'Merge '+ls.length+' into one'); });
+}
+
+/* ---------- desk registration ---------- */
+doRegister=function(){
+  var data={}; ['FullName','Phone','Email','Gender','DateOfBirth','Address','GuardianName','GuardianPhone','Source'].forEach(function(f){ data[f]=val('rf_'+f); });
+  data.CreateParentLogin=!!($('rf_CreateParentLogin')&&$('rf_CreateParentLogin').checked&&data.GuardianName&&data.GuardianPhone);
+  var err=function(m){ $('rerr').textContent=m; }, pay=readPayment();
+  if(!data.FullName) return err('Enter the full name.');
+  if(!data.Phone&&!data.Email) return err('Enter a phone number or email.');
+  if(!val('ec')) return err('Choose a course.');
+  if(S.offline&&Number(pay.amount)>0) return err('You are offline. Payments need a connection: clear the amount to save this student now, then record the payment later under Fees.');
+  err(''); busy($('rbtn'),true,'Saving…');
+  call('apiRegisterStudent',S.token,data,val('ec'),pay,val('ecl')||null).then(function(r){
+    draftDrop('reg');
+    if(r&&r.queued) modal('<h3>Saved on this phone</h3><p><b>'+esc(data.FullName)+'</b> will be registered when there is internet. The Student ID and PIN will then appear at the top of the app.</p><button class="btn" onclick="closeModal()">OK</button>');
+    else pinModal(r,'Registered & enrolled ✅');
+    vRegister();
+  }).catch(function(e){ if($('rerr')) err(e.message); else toast(e.message); busy($('rbtn'),false,'Register & enroll'); });
+};
+var _pin10=pinModal;
+pinModal=function(r,title){
+  _pin10(r,title);
+  if(r&&r.pinGone&&!r.pin){ var m=document.querySelector('.modal .small'); if(m) m.innerHTML='Student ID <b>'+esc(r.studentId||r.loginId||'')+'</b>. This was saved earlier, so the PIN can no longer be shown. Open the student and tap <b>Reset PIN</b> to get a new one.'; }
+};
+
+/* ---------- what you typed is kept if the app closes ---------- */
+var DR={open:null};
+function drStore(k){ return k==='pub'?window.sessionStorage:window.localStorage; }   // the public form may be on a shared computer: this tab only
+function draftGet(k){ try{ var x=JSON.parse(drStore(k).getItem('lo_dr_'+k)); return x&&Date.now()-x.t<43200000&&(k==='pub'||x.who===meId())?x.v:null; }catch(e){ return null; } }
+function draftPut(k,v){ try{ drStore(k).setItem('lo_dr_'+k,JSON.stringify({t:Date.now(),who:meId(),v:v})); }catch(e){} }
+function draftDrop(k){ try{ drStore(k).removeItem('lo_dr_'+k); }catch(e){} }
+function formVals(root){ return [].filter.call(root.querySelectorAll('input[id],select[id],textarea[id]'),function(x){ return ['file','password','hidden','radio'].indexOf(x.type)<0&&x.id!=='pf_website'; }).map(function(x){ return [x.id,x.type==='checkbox'?x.checked:x.value]; }); }
+function fillVals(list){ list.forEach(function(p){ var x=$(p[0]); if(!x) return; if(x.type==='checkbox') x.checked=!!p[1]; else x.value=p[1]; if(x.tagName==='SELECT') x.dispatchEvent(new Event('change',{bubbles:true})); }); }
+function draftForm(k,root,isPop){
+  if(!root) return;
+  var had=draftGet(k), base=JSON.stringify(formVals(root));
+  if(had&&JSON.stringify(had)!==base){
+    fillVals(had);
+    var h=root.querySelector('h3,h1'); if(h) h.insertAdjacentHTML('afterend','<div class="small muted drnote">We kept what you typed. <button type="button" class="linkbtn" onclick="draftReset(\''+k+'\')">Start again</button></div>');
+  }
+  if(isPop) DR.open=k; DR.redo=DR.redo||{};
+  var save=function(){ if(root.isConnected) draftPut(k,formVals(root)); };
+  root.addEventListener('input',save); root.addEventListener('change',save);
+}
+function draftReset(k){ draftDrop(k); if(k==='reg') return vRegister(); var f=DR.again; closeModal(); if(f) f(); }
+var _close10=closeModal;
+closeModal=function(){ if(DR.open){ draftDrop(DR.open); DR.open=null; } return _close10(); };
+var _modal10=modal;
+modal=function(h){ DR.open=null; return _modal10(h); };
+var _edit10=editLead;
+editLead=function(i){ _edit10(i); S.lfForce=false; DR.again=function(){ editLead(i); }; draftForm('lead'+(i===undefined?'':':'+S.leads[i].LeadID),document.querySelector('.modal'),true); };
+var _fu10=followUpModal;
+followUpModal=function(l){ _fu10(l); if(!S.fuLead||!$('fu_note')) return; DR.again=function(){ followUpModal(l); }; draftForm('fu:'+S.fuLead.LeadID,document.querySelector('.modal'),true); };
+var _share10=openSharedLead;
+openSharedLead=function(p){ draftDrop('lead'); return _share10(p); };
+var _render10=renderPublic;
+renderPublic=function(){
+  var out=_render10(), n=0;
+  var t=setInterval(function(){
+    var c=document.querySelector('.pub-card'); if(!c&&n++<150) return; clearInterval(t); if(!c||!$('pf_FullName')) return;
+    var had=draftGet('pub');
+    if(had){
+      try{
+        if(had.fam&&$('pf_kids')){ famMode(true); while(document.querySelectorAll('.kid').length<had.kids.length) addKid(); }
+        fillVals(had.v);
+        if(had.fam) [].forEach.call(document.querySelectorAll('.kid'),function(k,i){ var x=had.kids[i]; ['k_n','k_g','k_a','k_c','k_k'].forEach(function(cl,j){ var e=k.querySelector('.'+cl); if(e&&x[j]){ e.value=x[j]; if(cl==='k_c') kidClass(e); } }); });
+        else (had.r||[]).forEach(function(r){ var e=document.querySelector('input[name="'+r[0]+'"][value="'+r[1]+'"]'); if(e) e.click(); });
+      }catch(e){}
+    }
+    var save=function(){ if(!c.isConnected) return; draftPut('pub',{v:formVals(c),fam:!!S.pubFam,
+      r:[].map.call(c.querySelectorAll('input[type=radio]:checked'),function(x){ return [x.name,x.value]; }),
+      kids:[].map.call(c.querySelectorAll('.kid'),function(k){ return ['k_n','k_g','k_a','k_c','k_k'].map(function(cl){ var e=k.querySelector('.'+cl); return e?e.value:''; }); })}); };
+    ['input','change','click'].forEach(function(ev){ c.addEventListener(ev,save); });
+  },100);
+  return out;
+};
+var _thanks10=thankYouHtml;
+thankYouHtml=function(a,b){ draftDrop('pub'); return _thanks10(a,b); };
+
+/* ---------- versions ---------- */
+function verNum(v){ var p=String(v||'0').split('.'); return (+p[0]||0)*1e6+(+p[1]||0)*1e3+(+p[2]||0); }
+function verLine(){
+  var sv=S.srvV||(S.data&&S.data.version)||'';
+  return 'App '+CLIENT_VERSION+' · Server '+(sv||'checking…')+' · '+(S.offline?'Offline':'Online')+(S.data&&S.data.serverTime?'<br>Last updated '+dt(S.data.serverTime):'');
+}
+var _acct10=accountSheet;
+accountSheet=function(){ _acct10(); var m=document.querySelector('.modal'); if(m) m.insertAdjacentHTML('beforeend','<p class="small muted" style="margin:16px 0 0;text-align:center" id="verline">'+verLine()+'</p>'); };
+var _login10=renderLogin;
+renderLogin=function(msg){
+  _login10(msg); netBar();
+  var b=$('lbtn'), n=Q.length;
+  b.insertAdjacentHTML('beforebegin','<label class="perm" style="margin:12px 0"><input type="checkbox" id="lkeep"'+(load('lo_keep')||(IS_PWA&&isStandalone())?' checked':'')+'> Keep me logged in on this phone for 30 days</label>');
+  b.insertAdjacentHTML('afterend',(n?'<p class="small" style="text-align:center;margin:12px 0 0">'+plural(n,'entry').replace(/entrys$/,'entries')+' on this phone will be sent after you sign in.</p>':'')+'<p class="small muted" style="text-align:center;margin:12px 0 0" id="lver">App '+CLIENT_VERSION+'</p>');
+  _call('apiPing').then(function(r){ S.srvV=r.version; if($('lver')) $('lver').textContent='App '+CLIENT_VERSION+' · Server '+r.version+' · Online'; })
+    .catch(function(){ if($('lver')) $('lver').textContent='App '+CLIENT_VERSION+' · Offline: connect to the internet to sign in'; });
+};
+doLogin=function(){
+  var id=$('lid').value.trim(), pin=$('lpin').value.trim(), keep=$('lkeep').checked;
+  $('lbtn').disabled=true; $('lerr').textContent='';
+  _call('apiLogin',id,pin,keep).then(function(r){ store('lo_keep',keep||null); S.token=r.token; store('lo_token',r.token); store('lo_last',id); boot(); })
+    .catch(function(e){ $('lerr').textContent=isNet(e)?'No connection. Connect to the internet to sign in.':e.message; $('lbtn').disabled=false; });
+};
+var _out10=logout;
+logout=function(){
+  var n=mineQ().length;
+  if(n&&!confirmBox(plural(n,'entry').replace(/entrys$/,'entries')+' on this phone not sent yet. They stay here and go when you log in again. Log out?')) return;
+  idbDel('kv','me'); return _out10();
+};
+var _chrome10=chrome;
+chrome=function(){ _chrome10(); netBar(); tellSender(); if(S.srvV&&!S.offline) prefetch(); };
+
+/* ================================================================== */
+/* v6.10 — more pages offline, and a proper loading screen              */
+/* ================================================================== */
+['apiGrowthCapture','apiGrowthSaveCard','apiGrowthSort','apiGrowthMoveCard','apiGrowthLogSession','apiGrowthSaveGoal','apiGrowthSaveStation','apiGrowthComment','apiGrowthNote','apiGrowthActivate',
+ 'apiGrowthProjectCreate','apiGrowthProjectIncome','apiGrowthProjectMilestone','apiGrowthProjectMonth','apiProgrammeCreate','apiProgrammeItemAdd','apiProgrammeItemSave','apiProgrammeSub',
+ 'apiKitSave','apiKitPart','apiKitReport','apiSaveAccount','apiSaveSource','apiSaveRole','apiWebsiteSave','apiSaveStudent','apiUpdateEnrollment','apiGradeSubmission','apiMoveEnrollment'].forEach(function(f){ NUMBERED[f]=1; });
+CANWAIT.apiGrowthCapture=1;
+/* Pages that always ask the server first, and use the saved copy when there is no network */
+var FALL={apiGrowthLoad:1,apiGrowthProject:1,apiProgrammes:1,apiProgramme:1,apiPublicInfo:1};
+function vcGet(fn,args){ var h=VC[vcKey(fn,args)]; if(!h) return null; var r=JSON.parse(h.j); return fn==='apiGrowthLoad'?overlayGrowth(r):r; }
+function shown(t){ if(S.offline){ S.shownAt=t; netBar(); } }
+function fall10(fn,args){
+  var h=VC[vcKey(fn,args)];
+  var copy=function(){ shown(h.t); return vcGet(fn,args); };
+  if(h&&navigator.onLine===false) return Promise.resolve(copy());
+  return read10(fn,args).then(function(r){ vcPut(fn,args,r); return fn==='apiGrowthLoad'?overlayGrowth(r):r; },function(e){
+    if(isNet(e)&&(h=VC[vcKey(fn,args)])) return copy();
+    if(isNet(e)&&fn!=='apiPublicInfo') throw new Error('This page is not saved on this phone yet. Open it once while you are online.');
+    throw e;
+  });
+}
+var _send11=send10;
+send10=function(fn,args){
+  if(FALL[fn]) return fall10(fn,args);
+  var p=_send11(fn,args);
+  return /^apiProgramme(ItemSave|ItemAdd|Sub|Create)$/.test(fn)?p.then(function(r){ return r===true&&S.pgId?_call('apiProgramme',S.token,S.pgId):r; }):p;
+};
+var _qLabel=qLabel;
+qLabel=function(fn,a){ return fn==='apiGrowthCapture'?'Inbox note: '+a[1]:_qLabel(fn,a); };
+function overlayGrowth(r){
+  if(!r||!r.isOwner||r.inactive) return r;
+  mineQ().forEach(function(x){ if(x.fn==='apiGrowthCapture') r.cards.push({CardID:'TMP-'+x.rid,Title:x.args[1],List:'Inbox',Pillar:'business',Hours:0.5,Checklist:[],UpdatedAt:x.at}); });
+  return r;
+}
+/* Only what a save can change is fetched again */
+var _vcOld=vcOld;
+vcOld=function(fn){
+  var re=/^apiGrowth/.test(fn||'')?/\|apiGrowth/:/^apiProgramme/.test(fn||'')?/\|apiProgramme/:/^apiKit/.test(fn||'')?/\|api(Kit|AdminCourses|CourseDetail)/:/^api(SaveLead|FollowUp|LogContact|SaveFamily|DeleteLead|MergeLeads)$/.test(fn||'')?/\|api(AdminLeads|Activity)/:null;
+  if(!re) _vcOld(); else { Object.keys(VC).forEach(function(k){ if(re.test(k)) VC[k].old=1; }); vcSave(); }
+  clearTimeout(S.preAgain); S.preAgain=setTimeout(function(){ if(S.preT&&Date.now()-S.preT>90000) S.preT=0; prefetch(); },20000);
+};
+/* Finance: the figures are saved per day, so offline use the latest copy of the same period */
+function nearCopy(fn,args){
+  if(fn!=='apiFinanceOverview'&&fn!=='apiTransactions') return null;
+  var tx=fn==='apiTransactions', from=tx?args[1].from:args[1], best=null, head=meId()+'|'+fn+'|';
+  Object.keys(VC).forEach(function(k){
+    if(k.indexOf(head)) return; var a=JSON.parse(k.slice(head.length)), o=tx?a[1]:null;
+    if((tx?o.from:a[1])!==from||(tx&&(o.type!=='All'||o.q||o.account||o.includeVoided))) return;
+    if(!best||VC[k].t>best.t) best=VC[k];
+  });
+  if(!best) return null;
+  var r=JSON.parse(best.j); shown(best.t);
+  if(tx){
+    var f=args[1], q=String(f.q||'').toLowerCase();
+    r.rows=r.rows.filter(function(e){ var s=JSON.stringify(e).toLowerCase(); return (f.type==='All'||e.type===f.type)&&(!q||s.indexOf(q)>=0)&&(!f.account||s.indexOf('"'+String(f.account).toLowerCase()+'"')>=0); }); r.count=r.rows.length;
+  }
+  return r;
+}
+prefetch=function(){
+  if(!IS_PWA||!isStaff()||S.offline||S.preBusy||(S.preT&&Date.now()-S.preT<300000)) return;
+  S.preBusy=true; S.preT=Date.now(); var tok=S.token, jobs=[], add=function(){ jobs.push([].slice.call(arguments)); };
+  if(can('leads.view')) add('apiAdminLeads');
+  if(can(['courses.manage','students.register'])) add('apiAdminCourses');
+  if(can('students.view')) add('apiAdminStudents');
+  ((S.data.staff||{}).courses||[]).filter(function(c){ return c.students>0; }).slice(0,8).forEach(function(c){ add('apiCourseDetail',c.CourseID,null); });
+  if(can(['fees.view','fees.collect'])) add('apiFees');
+  if(can(['finance.view','finance.edit'])){
+    var r=periodRange('month'); add('apiFinanceMeta'); add('apiFinanceOverview',r[0],r[1]); add('apiFinanceOverview','','');
+    add('apiTransactions',{from:r[0],to:r[1],type:'All',q:'',account:'',includeVoided:false});
+  }
+  var g=S.data.growth||{}; if(g.active) add('apiGrowthLoad',''); (g.partnerOf||[]).slice(0,3).forEach(function(p){ add('apiGrowthLoad',p.login); });
+  if((myViews()||[]).indexOf('Programmes')>=0) add('apiProgrammes');
+  if(can('sponsors.manage')) add('apiSponsors');
+  var next=function(){
+    var j=jobs.shift(); if(!j||S.token!==tok||S.offline||document.hidden){ S.preBusy=false; if(j) S.preT=0; return; }
+    var args=[tok].concat(j.slice(1)), hit=VC[vcKey(j[0],args)];
+    var more=function(r){
+      if(j[0]==='apiCourseDetail'&&r.classId==='all') (r.classes||[]).slice(0,6).forEach(function(x){ add('apiCourseDetail',j[1],x.ClassID); });
+      if(j[0]==='apiGrowthLoad') (r.projects||[]).slice(0,12).forEach(function(p){ add('apiGrowthProject',j[1],p.ProjectId); });
+      if(j[0]==='apiProgrammes') (r.programmes||[]).filter(function(p){ return !p.Archived; }).slice(0,8).forEach(function(p){ add('apiProgramme',p.ProgrammeId); });
+    };
+    if(hit&&!hit.old&&Date.now()-hit.t<(j[0]==='apiAdminLeads'?300000:1800000)){ more(JSON.parse(hit.j)); return next(); }
+    _call.apply(null,[j[0]].concat(args)).then(function(r){ if(S.token!==tok){ S.preBusy=false; return; } vcPut(j[0],args,r); more(r); return wait(400).then(next); })
+      .catch(function(e){ if(isNet(e)||S.token!==tok) S.preBusy=false; else return next(); });
+  };
+  setTimeout(next,1500);
+};
+
+/* My Growth, Projects and Programmes open from the saved copy at once, then update */
+var _vGrowth=vGrowth;
+vGrowth=function(){
+  if(S.grOwner===undefined) S.grOwner='';
+  if(!(S.gr&&S.grLoadedFor===S.grOwner)){ var c=vcGet('apiGrowthLoad',[S.token,S.grOwner]); if(c){ S.gr=c; S.grLoadedFor=S.grOwner; if(!S.grTab) S.grTab='now'; } }
+  _vGrowth();
+};
+var _grProjects=grProjects;
+grProjects=function(){
+  if(S.gpId&&!(S.gp&&S.gp.project.ProjectId===S.gpId&&S.gpFor===S.grOwner)){
+    var c=vcGet('apiGrowthProject',[S.token,S.grOwner,S.gpId]);
+    if(c){ S.gp=c; S.gpFor=S.grOwner; gpDraw(); var id=S.gpId, was=JSON.stringify(c);
+      call('apiGrowthProject',S.token,S.grOwner,id).then(function(r){ if(S.gpId!==id||JSON.stringify(r)===was||!quietMoment()) return; S.gp=r; if(S.view==='Growth'&&S.grTab==='projects') gpDraw(); }).catch(function(){}); return; }
+  }
+  _grProjects();
+};
+grCaptureSave=function(){
+  var t=val('grcap'); if(!t) return; busy($('grcapb'),true);
+  call('apiGrowthCapture',S.token,t).then(function(r){ closeModal(); grReload(r&&r.queued?SAVED_HERE:'Added to Inbox'); }).catch(function(e){ busy($('grcapb'),false); toast(e.message); });
+};
+vProgrammes=function(){
+  S.pgId=null; var c=vcGet('apiProgrammes',[S.token]), was=c&&JSON.stringify(c);
+  if(c){ S.pgs=c; drawProgrammes(); } else loading();
+  call('apiProgrammes',S.token).then(function(r){ if(S.view!=='Programmes'||S.pgId||(c&&(JSON.stringify(r)===was||!quietMoment()))) return; S.pgs=r; drawProgrammes(); }).catch(function(e){ if(!c) failView(e); });
+};
+var _openPg=NAV.orig.openProgramme;
+NAV.orig.openProgramme=function(pid,tab){
+  var c=vcGet('apiProgramme',[S.token,pid]); if(!c) return _openPg(pid,tab);
+  if(S.view!=='Programmes'){ S.view='Programmes'; chrome(); if(!$('view')) $('app').innerHTML=offlineBanner()+'<div id="view"></div>'; }
+  if(S.pgId!==pid) S.pgTab=null;
+  S.pgId=pid; if(tab) S.pgTab=tab; S.pg=c; window.scrollTo(0,0); drawProgramme();
+  if(S.pgOpenItem){ var it=S.pgOpenItem; S.pgOpenItem=null; pgItemModal(it); }
+  var was=JSON.stringify(c);
+  call('apiProgramme',S.token,pid).then(function(r){ if(S.pgId!==pid||S.view!=='Programmes'||JSON.stringify(r)===was||!quietMoment()) return; S.pg=r; drawProgramme(); }).catch(function(){});
+};
+/* A student whose full record is not on the phone: show what we have */
+var _openStu=NAV.orig.openStudent;
+NAV.orig.openStudent=function(id){
+  var list=vcGet('apiAdminStudents',[S.token]), s=S.offline&&!VC[vcKey('apiStudentRecord',[S.token,id])]&&list&&list.students.filter(function(x){ return x.StudentID===id; })[0];
+  if(!s) return _openStu(id);
+  S.studentId=id;
+  target().innerHTML='<a href="#" class="small" onclick="S.studentId=null;go(\'Students\');return false;">← Back</a><h1>'+esc(s.FullName)+'</h1><p class="muted small">'+esc(s.StudentID)+' · '+esc(s.Status)+'</p><div class="card">'+
+    (s.Phone?'<div>'+esc(s.Phone)+contactLinks(s.Phone)+'</div>':'')+(s.Email?'<div class="small">'+esc(s.Email)+'</div>':'')+'<p><b>Courses:</b> '+esc(s.courses.join(', ')||'none')+'</p><p><b>Balance:</b> '+money(s.balance)+'</p><p class="small muted">The full record opens when you are online.</p></div>';
+};
+/* Search what is saved on this phone */
+var _gsType=gsType;
+gsType=function(){
+  if(!S.offline) return _gsType();
+  var q=val('gs_q').trim().toLowerCase(), dg=q.replace(/\D/g,'').slice(-9), out='';
+  if(q.replace(/\s/g,'').length<2){ $('gs_r').innerHTML='Type at least 2 letters.'; return; }
+  var hit=function(t,p){ return t.join(' ').toLowerCase().indexOf(q)>=0||(dg.length>=4&&String(p||'').replace(/\D/g,'').indexOf(dg)>=0); };
+  var grp=function(label,type,icon,list){ if(list.length) out+='<div class="gs-g"><div class="sect">'+label+'</div>'+list.slice(0,8).map(function(x){ return '<button class="gs-it" onclick="gsOpen(\''+type+'\',\''+esc(x[0])+'\',\''+esc(x[1]).replace(/'/g,'')+'\')">'+ic(icon)+'<span><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></span></button>'; }).join('')+'</div>'; };
+  var st=vcGet('apiAdminStudents',[S.token]), ld=vcGet('apiAdminLeads',[S.token]), cs=vcGet('apiAdminCourses',[S.token]);
+  if(st) grp('Students','student','cap',st.students.filter(function(x){ return hit([x.FullName,x.StudentID,x.Email],x.Phone); }).map(function(x){ return [x.StudentID,x.FullName,x.StudentID+' · '+x.Phone]; }));
+  if(ld) grp('Leads','lead','inbox',overlayLeads(ld.leads).filter(function(x){ return hit([x.FullName,x.Email,x.CourseInterest,x.GuardianName],x.Phone); }).map(function(x){ return [x.LeadID,x.FullName,[x.Phone,x.CourseInterest,x.Status].filter(String).join(' · ')]; }));
+  if(cs) grp('Courses','course','book',cs.courses.filter(function(x){ return hit([x.CourseName,x.CourseID]); }).map(function(x){ return [x.CourseID,x.CourseName,x.CourseID]; }));
+  $('gs_r').innerHTML=(out||'Nothing found on this phone for “'+esc(q)+'”.')+'<p class="small muted">You are offline, so this searches what is saved on this phone.</p>';
+};
+var _netBar=netBar;
+netBar=function(){
+  _netBar(); var b=$('netbar'); if(!b||!S.offline||!b.firstChild) return;
+  var t=S.shownAt||(S.data&&S.data.serverTime), h=b.innerHTML; if(t) b.innerHTML=h.replace(' · you can keep working','').replace('<b>Offline</b>','<b>Offline</b> · saved '+dt(t));
+};
+var _go11=_go;
+_go=function(v){ S.shownAt=0; return _go11(v); };
+
+/* ---------- loading ---------- */
+function ldCard(n){ var h='<div class="card ldc">'; for(var i=0;i<n;i++) h+='<div class="ldl"><i class="sk dot"></i><span><i class="sk" style="width:'+[62,48,70,55][i%4]+'%"></i><i class="sk thin" style="width:'+[38,60,44,52][i%4]+'%"></i></span></div>'; return h+'</div>'; }
+function ldKpis(){ return '<div class="grid">'+[1,2,3,4].map(function(){ return '<div class="card ldc" style="margin:0"><i class="sk" style="width:45%;height:22px"></i><i class="sk thin" style="width:70%"></i></div>'; }).join('')+'</div>'; }
+function ldWrap(body,title){ return '<div class="ldg" data-t="'+Date.now()+'" role="status" aria-live="polite">'+(title?'<h1>'+esc(title)+'</h1>':'')+'<p class="ldm"><span class="ldspin"></span><span>Loading'+(title?' '+esc(title):'')+'…</span></p>'+body+'</div>'; }
+skel=function(){ return ldWrap(ldKpis()+ldCard(3)); };
+function ldTitle(){ var m=NAV_META[S.view]; return m?m[1]:''; }
+loading=function(title){
+  var v=S.view, t=typeof title==='string'?title:ldTitle();
+  target().innerHTML=ldWrap(({Fees:1,Finance:1,Growth:1,Overview:1}[v]?ldKpis()+ldCard(3):{Courses:1,Programmes:1,Kits:1}[v]?ldCard(2)+ldCard(2):ldCard(6)),t);
+};
+function splash(){ return '<div class="splash ldg" data-t="'+Date.now()+'" role="status"><div><img src="'+LOGO.light+'" alt="LightOn Academy"><p class="ldm"><span>Opening…</span></p></div></div>'; }
+function ldRetry(){
+  INFLIGHT.slice().forEach(function(c){ try{ c.abort(); }catch(e){} });
+  if(!S.data){ if(MODE==='register') renderPublic(); else if(S.token) boot(); else renderLogin(); return; }
+  var st=history.state; if(st&&st.t==='screen'&&st.k===NAV.key) navReplay(st); else render();
+}
+setInterval(function(){
+  [].forEach.call(document.querySelectorAll('.ldg'),function(x){
+    var m=x.querySelector('.ldm'), age=Date.now()-Number(x.getAttribute('data-t')||Date.now()); if(!m) return;
+    if(age>15000&&!m.querySelector('button')) m.lastElementChild.innerHTML='The network is very slow. <button type="button" class="btn sm" onclick="ldRetry()">Try again</button>';
+    else if(age>5000&&!m.getAttribute('data-s')){ m.setAttribute('data-s',1); m.lastElementChild.textContent='Still loading… The network is slow.'; }
+  });
+},1000);
+
+/* ---------- one phone, two people: nothing of the first stays on the screen for the second ---------- */
+function forget(){ var keep={token:1,data:1,offline:1,srvV:1,pub:1}; Object.keys(S).forEach(function(k){ if(!keep[k]) delete S[k]; }); S.course=null; S.tab=null; S.view=null; }
+var _out11=logout;
+logout=function(){ var t=S.token; var r=_out11(); if(S.token!==t||!S.token){ clearTimeout(vcSaveT); S.data=null; forget(); try{ localStorage.removeItem('lo_vc'); }catch(e){} } return r; };
+doLogin=function(){
+  var id=$('lid').value.trim(), pin=$('lpin').value.trim(), keep=$('lkeep').checked;
+  busy($('lbtn'),true); $('lbtn').classList.add('is-busy'); $('lerr').textContent='';
+  _call('apiLogin',id,pin,keep).then(function(r){
+    var old=load('lo_cache'), same=old&&old.user&&String(old.user.loginId).toLowerCase()===String(r.user.loginId).toLowerCase();
+    if(!same){ store('lo_cache',null); VC={}; store('lo_vc',null); S.data=null; }
+    forget(); store('lo_keep',keep||null); S.token=r.token; store('lo_token',r.token); store('lo_last',id); boot();
+    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}   // ask the phone not to clear waiting entries
+  }).catch(function(e){ $('lerr').textContent=isNet(e)?'No connection. Connect to the internet to sign in.':e.message; $('lbtn').disabled=false; $('lbtn').classList.remove('is-busy'); });
+};
+
 /* ---------- start ---------- */
 var MODE='<?= mode ?>';
 var ACADEMY='<?= academy ?>';
@@ -5408,7 +6084,7 @@ if(ACADEMY.indexOf('<'+'?')===0) ACADEMY='LightOn Academy';
 setupPwa();
 if(IS_PWA && !apiUrl()) showNotConnected();
 else if(MODE==='register') renderPublic();
-else { S.token=load('lo_token'); if(S.token) boot(); else renderLogin(); }
+else { S.token=load('lo_token'); if(S.token) boot(); else renderLogin(); setTimeout(wake,1200); }
 </script>
 </body>
 </html>
